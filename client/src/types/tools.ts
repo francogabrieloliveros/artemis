@@ -1,1 +1,1 @@
-export type tools = "pen" | "eraser";
+export type Tools = "pen" | "eraser";

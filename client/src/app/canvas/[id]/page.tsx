@@ -6,23 +6,22 @@ import Toolbar from "./_components/Toolbar";
 import { useCanvasShortcuts } from "./_hooks/useCanvasShortcuts";
 import { useStrokeHistory } from "./_hooks/useStrokeHistory";
 import { useViewport } from "./_hooks/useViewport";
-import type { tools } from "@/types/tools";
-import type { dimension } from "@/types/dimension";
+import type { Tools } from "@/types/tools";
+import type { Dimension } from "@/types/dimension";
 
-const CANVAS_WIDTH = 800;
-const CANVAS_HEIGHT = 400;
+const CANVAS_WIDTH = 1920;
+const CANVAS_HEIGHT = 1080;
 
 export default function CanvasPage() {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  const [dimension, _] = useState<dimension>({
+  const [dimension, _] = useState<Dimension>({
     width: CANVAS_WIDTH,
     height: CANVAS_HEIGHT,
   });
-  const [tool, setTool] = useState<tools>("pen");
+  const [tool, setTool] = useState<Tools>("pen");
   const [brushSize, setBrushSize] = useState(4);
-  const [opacity, setOpacity] = useState(1);
   const [color, setColor] = useState("#000000");
 
   const {
@@ -86,20 +85,10 @@ export default function CanvasPage() {
         points: [toLogical(e.clientX, e.clientY)],
         color,
         width: brushSize,
-        opacity: tool === "eraser" ? 1 : opacity,
         erase: tool === "eraser",
       });
     },
-    [
-      isSpaceHeld,
-      startPan,
-      startStroke,
-      toLogical,
-      color,
-      brushSize,
-      tool,
-      opacity,
-    ],
+    [isSpaceHeld, startPan, startStroke, toLogical, color, brushSize, tool],
   );
 
   const onPointerMove = useCallback(
@@ -153,9 +142,6 @@ export default function CanvasPage() {
         setTool={setTool}
         brushSize={brushSize}
         setBrushSize={setBrushSize}
-        opacity={opacity}
-        setOpacity={setOpacity}
-        color={color}
         setColor={setColor}
         onUndo={undo}
         onRedo={redo}

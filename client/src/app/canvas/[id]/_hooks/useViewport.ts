@@ -2,12 +2,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { MAX_SCALE, MIN_SCALE, SCALE_STEP, ROTATE_STEP } from "@/types/config";
 import { screenToLogical } from "../_helpers/screenToLogical";
 import { computeCursorZoom } from "../_helpers/computeCursorZoom";
-import type { dimension } from "@/types/dimension";
+import type { Dimension } from "@/types/dimension";
 import type { Point } from "@/types/point";
 
 export function useViewport(
   containerRef: React.RefObject<HTMLDivElement | null>,
-  dimension: dimension,
+  dimension: Dimension,
 ) {
   const [scale, setScale] = useState(1);
   const [rotation, setRotation] = useState(0);

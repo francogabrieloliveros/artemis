@@ -4,6 +4,5 @@ export type Stroke = {
   points: Point[];
   color: string;
   width: number;
-  opacity: number;
   erase: boolean;
 };

@@ -9,7 +9,6 @@ export function draw(ctx: CanvasRenderingContext2D, strokes: Stroke[]) {
 
     ctx.strokeStyle = s.color;
     ctx.lineWidth = s.width;
-    ctx.globalAlpha = s.opacity;
     ctx.globalCompositeOperation = s.erase ? "destination-out" : "source-over";
 
     ctx.moveTo(s.points[0].x, s.points[0].y);
