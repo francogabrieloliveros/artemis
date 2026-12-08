@@ -1,11 +1,4 @@
-const TEXT_INPUT_TYPES = new Set([
-  "text",
-  "number",
-  "search",
-  "email",
-  "url",
-  "password",
-]);
+import { TEXT_INPUT_TYPES } from "@/types/config";
 
 export function isTypingTarget(target: EventTarget | null): boolean {
   if (target instanceof HTMLTextAreaElement) return true;

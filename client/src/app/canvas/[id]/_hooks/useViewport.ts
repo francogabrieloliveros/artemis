@@ -5,7 +5,7 @@ import {
   MAX_SCALE,
   MIN_SCALE,
   screenToLogical,
-} from "../_helpers/geometry";
+} from "../_helpers/computeCursorZoom";
 
 const SCALE_STEP = 0.2;
 const ROTATE_STEP = 15;

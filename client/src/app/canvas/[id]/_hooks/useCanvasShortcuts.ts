@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { isTypingTarget } from "../_helpers/dom";
+import { isTypingTarget } from "../_helpers/isTyping";
 
 interface ShortcutHandlers {
   onUndo: () => void;

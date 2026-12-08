@@ -3,12 +3,11 @@
 import { useCallback, useRef, useState } from "react";
 import Canvas from "./_components/Canvas";
 import Toolbar from "./_components/Toolbar";
-import { CANVAS_HEIGHT, CANVAS_WIDTH } from "./_helpers/geometry";
 import { useCanvasShortcuts } from "./_hooks/useCanvasShortcuts";
 import { useStrokeHistory } from "./_hooks/useStrokeHistory";
 import { useViewport } from "./_hooks/useViewport";
 
-export default function DrawingPage() {
+export default function CanvasPage() {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
