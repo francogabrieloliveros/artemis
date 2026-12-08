@@ -1,0 +1,88 @@
+import { useEffect, useRef } from "react";
+import { isTypingTarget } from "../_helpers/dom";
+
+interface ShortcutHandlers {
+  onUndo: () => void;
+  onRedo: () => void;
+  onSpaceChange: (held: boolean) => void;
+  onZoomStep: (direction: 1 | -1) => void;
+  onRotateStep: (direction: 1 | -1) => void;
+  onResetView: () => void;
+  onWindowBlur: () => void;
+}
+
+export function useCanvasShortcuts(handlers: ShortcutHandlers) {
+  const handlersRef = useRef(handlers);
+  handlersRef.current! = handlers;
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (isTypingTarget(e.target)) return;
+      const h = handlersRef.current;
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        if (e.shiftKey) h.onRedo();
+        else h.onUndo();
+        return;
+      }
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") {
+        e.preventDefault();
+        h.onRedo();
+        return;
+      }
+
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      switch (e.key.toLowerCase()) {
+        case " ":
+          e.preventDefault();
+          h.onSpaceChange(true);
+          break;
+        case "=":
+        case "+":
+          e.preventDefault();
+          h.onZoomStep(1);
+          break;
+        case "-":
+          e.preventDefault();
+          h.onZoomStep(-1);
+          break;
+        case "r":
+          e.preventDefault();
+          h.onRotateStep(1);
+          break;
+        case "e":
+          e.preventDefault();
+          h.onRotateStep(-1);
+          break;
+        case "0":
+          e.preventDefault();
+          h.onResetView();
+          break;
+      }
+    };
+
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.key === " ") {
+        e.preventDefault();
+        handlersRef.current.onSpaceChange(false);
+      }
+    };
+
+    const onBlur = () => {
+      handlersRef.current.onWindowBlur();
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+    window.addEventListener("blur", onBlur);
+
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("blur", onBlur);
+    };
+  }, []);
+}
