@@ -1,8 +1,8 @@
 "use client";
 
-import { type Stroke } from "@/types/stroke";
 import { useEffect, useRef } from "react";
-import draw from "../_helpers/draw";
+import { draw } from "../_helpers/draw";
+import type { Stroke } from "@/types/stroke";
 
 interface CanvasProps {
   canvasRef: React.RefObject<HTMLCanvasElement | null>;

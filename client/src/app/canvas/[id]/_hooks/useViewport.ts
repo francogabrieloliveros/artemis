@@ -1,17 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Point } from "../_components/Canvas";
-import {
-  computeCursorZoom,
-  MAX_SCALE,
-  MIN_SCALE,
-  screenToLogical,
-} from "../_helpers/computeCursorZoom";
-
-const SCALE_STEP = 0.2;
-const ROTATE_STEP = 15;
+import { MAX_SCALE, MIN_SCALE, SCALE_STEP, ROTATE_STEP } from "@/types/config";
+import { screenToLogical } from "../_helpers/screenToLogical";
+import { computeCursorZoom } from "../_helpers/computeCursorZoom";
+import type { dimension } from "@/types/dimension";
+import type { Point } from "@/types/point";
 
 export function useViewport(
   containerRef: React.RefObject<HTMLDivElement | null>,
+  dimension: dimension,
 ) {
   const [scale, setScale] = useState(1);
   const [rotation, setRotation] = useState(0);
@@ -26,17 +22,25 @@ export function useViewport(
     panY: number;
   } | null>(null);
 
-  // Keeps latest transform values accessible without recreating callbacks
   const viewRef = useRef({ scale, rotation, pan });
-  viewRef.current! = { scale, rotation, pan };
+  useEffect(() => {
+    viewRef.current = { scale, rotation, pan };
+  });
 
   const toLogical = useCallback(
     (clientX: number, clientY: number): Point => {
       const rect = containerRef.current?.getBoundingClientRect();
       if (!rect) return { x: 0, y: 0 };
-      return screenToLogical(clientX, clientY, rect, viewRef.current);
+      return screenToLogical(
+        dimension.width,
+        dimension.height,
+        clientX,
+        clientY,
+        rect,
+        viewRef.current,
+      );
     },
-    [containerRef],
+    [containerRef, dimension],
   );
 
   const startPan = useCallback((clientX: number, clientY: number) => {

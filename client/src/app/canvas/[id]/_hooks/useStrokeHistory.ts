@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from "react";
-import type { Point, Stroke } from "../_components/Canvas";
+import type { Point } from "@/types/point";
+import type { Stroke } from "@/types/stroke";
 
 export function useStrokeHistory() {
   const currentRef = useRef<Stroke | null>(null);

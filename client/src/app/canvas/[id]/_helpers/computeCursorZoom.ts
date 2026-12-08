@@ -1,5 +1,5 @@
-import { type Point } from "@/types/point";
 import { MAX_SCALE, MIN_SCALE } from "@/types/config";
+import type { Point } from "@/types/point";
 
 export function computeCursorZoom(
   clientX: number,

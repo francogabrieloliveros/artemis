@@ -1,6 +1,6 @@
 import { Stroke } from "@/types/stroke";
 
-export default function draw(ctx: CanvasRenderingContext2D, strokes: Stroke[]) {
+export function draw(ctx: CanvasRenderingContext2D, strokes: Stroke[]) {
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
 

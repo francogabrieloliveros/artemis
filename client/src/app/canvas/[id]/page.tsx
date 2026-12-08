@@ -6,12 +6,21 @@ import Toolbar from "./_components/Toolbar";
 import { useCanvasShortcuts } from "./_hooks/useCanvasShortcuts";
 import { useStrokeHistory } from "./_hooks/useStrokeHistory";
 import { useViewport } from "./_hooks/useViewport";
+import type { tools } from "@/types/tools";
+import type { dimension } from "@/types/dimension";
+
+const CANVAS_WIDTH = 800;
+const CANVAS_HEIGHT = 400;
 
 export default function CanvasPage() {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  const [tool, setTool] = useState<"pen" | "eraser">("pen");
+  const [dimension, _] = useState<dimension>({
+    width: CANVAS_WIDTH,
+    height: CANVAS_HEIGHT,
+  });
+  const [tool, setTool] = useState<tools>("pen");
   const [brushSize, setBrushSize] = useState(4);
   const [opacity, setOpacity] = useState(1);
   const [color, setColor] = useState("#000000");
@@ -30,7 +39,7 @@ export default function CanvasPage() {
     zoomBy,
     rotateBy,
     reset: resetView,
-  } = useViewport(containerRef);
+  } = useViewport(containerRef, dimension);
 
   const {
     strokes,
@@ -130,8 +139,8 @@ export default function CanvasPage() {
       >
         <Canvas
           canvasRef={canvasRef}
-          width={CANVAS_WIDTH}
-          height={CANVAS_HEIGHT}
+          width={dimension.width}
+          height={dimension.height}
           strokes={strokes}
           current={current}
           scale={scale}

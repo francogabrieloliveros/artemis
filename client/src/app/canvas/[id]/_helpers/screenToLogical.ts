@@ -1,4 +1,4 @@
-import { type Point } from "@/types/point";
+import type { Point } from "@/types/point";
 
 export function screenToLogical(
   width: number,

@@ -13,13 +13,16 @@ interface ShortcutHandlers {
 
 export function useCanvasShortcuts(handlers: ShortcutHandlers) {
   const handlersRef = useRef(handlers);
-  handlersRef.current! = handlers;
+  useEffect(() => {
+    handlersRef.current = handlers;
+  });
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (isTypingTarget(e.target)) return;
+      if (isTypingTarget(e.target)) return; // Dont read event on text box
       const h = handlersRef.current;
 
+      // Undo or redo on ctrl + z or ctrl + shift + z
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
         e.preventDefault();
         if (e.shiftKey) h.onRedo();
@@ -27,12 +30,7 @@ export function useCanvasShortcuts(handlers: ShortcutHandlers) {
         return;
       }
 
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") {
-        e.preventDefault();
-        h.onRedo();
-        return;
-      }
-
+      // Dont override browser other shortcuts
       if (e.ctrlKey || e.metaKey || e.altKey) return;
 
       switch (e.key.toLowerCase()) {

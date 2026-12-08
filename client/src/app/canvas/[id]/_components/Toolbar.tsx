@@ -1,11 +1,11 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FaPen, FaUndo, FaRedo } from "react-icons/fa";
 import { FaRegCircleDot } from "react-icons/fa6";
 import { LuEraser } from "react-icons/lu";
 import { RxTransparencyGrid } from "react-icons/rx";
+import type { ReactNode } from "react";
 
 type Tool = "pen" | "eraser";
 
@@ -97,7 +97,8 @@ function SliderPanel({
       <div className="flex items-center gap-2 text-sm font-medium text-gray-800">
         <span>{label}</span>
         <span className="font-mono text-gray-900">
-          {value.toFixed(1)}{unit}
+          {value.toFixed(1)}
+          {unit}
         </span>
       </div>
       <input
