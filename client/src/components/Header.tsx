@@ -35,7 +35,7 @@ export default function Header() {
       <div className="flex items-center gap-2">
         <ThemeToggle />
         <Link href="/login">
-          <button className="bg-primary shadow-sm text-white px-3 py-1.5 rounded-xl font-normal hover:bg-[#763FE9] hover:-translate-y-1/12 transition-all">
+          <button className="bg-primary shadow-sm text-white px-3 py-1.5 rounded-xl hover:bg-[#763FE9] hover:-translate-y-1/12 transition-all">
             Log in
           </button>
         </Link>
