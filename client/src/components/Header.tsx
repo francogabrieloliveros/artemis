@@ -23,7 +23,7 @@ export default function Header() {
 
   return (
     <header
-      className={`fixed rounded-2xl top-1 -translate-x-1/2 left-1/2 lg:w-3/4 w-[90%] z-40 flex h-14 items-center justify-between px-4 shadow-[0_1px_5px_rgb(0,0,0,0.12)] border border-border transition-transform duration-300 ease-in-out ${
+      className={`bg-background fixed rounded-2xl top-1 -translate-x-1/2 left-1/2 lg:w-3/4 w-[90%] z-40 flex h-14 items-center justify-between px-4 shadow-[0_1px_5px_rgb(0,0,0,0.12)] border border-border transition-transform duration-300 ease-in-out ${
         hidden ? "translate-y-[-110%]" : "translate-y-0"
       }`}
     >
