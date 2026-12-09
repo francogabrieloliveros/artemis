@@ -47,13 +47,13 @@ export function useCanvasShortcuts(handlers: ShortcutHandlers) {
           e.preventDefault();
           h.onZoomStep(-1);
           break;
-        case "r":
-          e.preventDefault();
-          h.onRotateStep(1);
-          break;
-        case "e":
+        case ",":
           e.preventDefault();
           h.onRotateStep(-1);
+          break;
+        case ".":
+          e.preventDefault();
+          h.onRotateStep(1);
           break;
         case "0":
           e.preventDefault();
