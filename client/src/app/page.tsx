@@ -14,7 +14,7 @@ export default function Home() {
             <button className="bg-primary shadow-sm text-white py-1.5 rounded-xl hover:bg-[#763FE9] hover:-translate-y-1/12 transition-all">
               Create canvas
             </button>
-            <button className="bg-background shadow-sm text-foreground py-1.5 rounded-xl border hover:bg-[#763FE9] hover:-translate-y-1/12 transition-all">
+            <button className="bg-background shadow-sm text-foreground py-1.5 rounded-xl border hover:bg-secondary hover:-translate-y-1/12 transition-all">
               Join canvas
             </button>
           </div>
