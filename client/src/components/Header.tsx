@@ -29,7 +29,7 @@ export default function Header() {
     >
       <span className="text-sm font-semibold tracking-tight sm:text-base">
         <Link href="/">
-          <Title size={"1rem"} />
+          <Title size={"1rem"} className="translate-y-1" />
         </Link>
       </span>
       <ThemeToggle />

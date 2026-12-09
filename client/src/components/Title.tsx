@@ -12,7 +12,7 @@ export default function Title({ size = 5, className = "" }: TitleProps) {
     <div
       aria-label="Artemis"
       style={{ fontSize }}
-      className={`inline translate-x-[-0.5em] leading-none select-none ${className}`}
+      className={`translate-x-[-0.5em] leading-none select-none ${className}`}
     >
       <Icon className="translate-x-[10%]" />
       <span className="sr-only">A</span>
