@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { draw } from "../_helpers/draw";
 import type { Stroke } from "@/types/stroke";
+import { RES } from "@/types/config";
 
 interface CanvasProps {
   canvasRef: React.RefObject<HTMLCanvasElement | null>;
@@ -30,11 +31,12 @@ export default function Canvas({
   useEffect(() => {
     if (!cacheRef.current) cacheRef.current = document.createElement("canvas");
     const cache = cacheRef.current;
-    cache.width = width;
-    cache.height = height;
+    cache.width = width * RES;
+    cache.height = height * RES;
 
     const ctx = cache.getContext("2d");
     if (!ctx) return;
+    ctx.scale(RES, RES);
 
     draw(ctx, strokes);
   }, [strokes, width, height]);
@@ -43,6 +45,7 @@ export default function Canvas({
     const ctx = canvasRef.current?.getContext("2d");
     if (!ctx) return;
 
+    ctx.setTransform(RES, 0, 0, RES, 0, 0);
     ctx.clearRect(0, 0, width, height);
     if (cacheRef.current) ctx.drawImage(cacheRef.current, 0, 0, width, height);
     if (current) draw(ctx, [current]);
@@ -51,8 +54,8 @@ export default function Canvas({
   return (
     <canvas
       ref={canvasRef}
-      width={width}
-      height={height}
+      width={width * RES}
+      height={height * RES}
       className="absolute bg-white shadow-[0_8px_30px_rgb(0,0,0,0.12)]"
       style={{
         left: "50%",
