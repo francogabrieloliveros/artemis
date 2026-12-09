@@ -20,7 +20,7 @@ export default function ThemeToggle() {
   return (
     <button
       onClick={() => setTheme(isDark ? "light" : "dark")}
-      className="px-1.5 py-1.5 rounded-lg hover:bg-secondary hover:shadow-sm transition-all"
+      className="px-1.5 py-1.5 rounded-xl hover:bg-secondary hover:shadow-sm transition-all"
       title={isDark ? "Switch to light mode" : "Switch to dark mode"}
     >
       {isDark ? <Sun strokeWidth={1} /> : <Moon strokeWidth={1} />}
