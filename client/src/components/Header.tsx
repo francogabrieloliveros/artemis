@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import ThemeToggle from "./ThemeToggle";
 import Link from "next/link";
+import Title from "./Title";
 
 export default function Header() {
   const [prevScrollY, setPrevScrollY] = useState(0);
@@ -27,7 +28,9 @@ export default function Header() {
       }`}
     >
       <span className="text-sm font-semibold tracking-tight sm:text-base">
-        <Link href="/">Artemis</Link>
+        <Link href="/">
+          <Title size={"1rem"} />
+        </Link>
       </span>
       <ThemeToggle />
     </header>
