@@ -38,7 +38,9 @@ function IconButton({
       disabled={disabled}
       title={title}
       className={`w-9 h-8 rounded-lg flex items-center justify-center transition-all disabled:opacity-30 disabled:hover:bg-transparent ${
-        active ? "bg-primary text-white" : "hover:bg-secondary"
+        active
+          ? "bg-primary text-white hover:bg-[#763FE9]"
+          : "hover:bg-secondary"
       }`}
     >
       {icon}
