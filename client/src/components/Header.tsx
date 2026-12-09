@@ -32,7 +32,14 @@ export default function Header() {
           <Title size={"1rem"} className="translate-y-1" />
         </Link>
       </span>
-      <ThemeToggle />
+      <div className="flex items-center gap-2">
+        <ThemeToggle />
+        <Link href="/login">
+          <button className="bg-primary px-3 py-1 rounded-lg font-normal">
+            Log in
+          </button>
+        </Link>
+      </div>
     </header>
   );
 }
