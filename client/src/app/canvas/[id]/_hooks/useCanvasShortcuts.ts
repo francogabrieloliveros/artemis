@@ -14,6 +14,7 @@ interface ShortcutHandlers {
   onPenSelect: () => void;
   onEraserSelect: () => void;
   onSetBrushSize: Dispatch<SetStateAction<number>>;
+  setShowSize: Dispatch<SetStateAction<boolean>>;
 }
 
 export function useCanvasShortcuts(handlers: ShortcutHandlers) {
@@ -54,12 +55,14 @@ export function useCanvasShortcuts(handlers: ShortcutHandlers) {
           break;
         case "[":
           e.preventDefault();
+          h.setShowSize(true);
           h.onSetBrushSize((prev) =>
             clamp(prev - BRUSH_STEP, BRUSH_SIZE_MIN, BRUSH_SIZE_MAX),
           );
           break;
         case "]":
           e.preventDefault();
+          h.setShowSize(true);
           h.onSetBrushSize((prev) =>
             clamp(prev + BRUSH_STEP, BRUSH_SIZE_MIN, BRUSH_SIZE_MAX),
           );

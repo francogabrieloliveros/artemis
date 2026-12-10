@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useEffect, useState } from "react";
+import { useRef, useEffect, Dispatch, SetStateAction } from "react";
 import { PencilLine, Eraser, Undo, Redo, CircleDot } from "lucide-react";
 import { ColorPickerPopover } from "@/components/ColorPicker";
 import { BrushSizeSlider } from "@/components/BrushSizeSlider";
@@ -18,6 +18,8 @@ interface ToolbarProps {
   onRedo: () => void;
   canUndo: boolean;
   canRedo: boolean;
+  showSize: boolean;
+  setShowSize: Dispatch<SetStateAction<boolean>>;
 }
 
 function IconButton({
@@ -59,9 +61,10 @@ export default function Toolbar({
   onRedo,
   canUndo,
   canRedo,
+  showSize,
+  setShowSize,
 }: ToolbarProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const [showSize, setShowSize] = useState(false);
 
   useEffect(() => {
     const onPointerDown = (e: PointerEvent) => {
