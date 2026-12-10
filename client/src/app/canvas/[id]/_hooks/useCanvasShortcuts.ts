@@ -9,6 +9,7 @@ interface ShortcutHandlers {
   onRotateStep: (direction: 1 | -1) => void;
   onResetView: () => void;
   onWindowBlur: () => void;
+  onPenSelect: () => void;
 }
 
 export function useCanvasShortcuts(handlers: ShortcutHandlers) {
@@ -54,6 +55,10 @@ export function useCanvasShortcuts(handlers: ShortcutHandlers) {
         case ".":
           e.preventDefault();
           h.onRotateStep(1);
+          break;
+        case "p":
+          e.preventDefault();
+          h.onPenSelect();
           break;
         case "0":
           e.preventDefault();

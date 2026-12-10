@@ -63,6 +63,7 @@ export default function CanvasPage() {
       setIsSpaceHeld(false);
       endPan();
     },
+    onPenSelect: () => setTool("pen"),
   });
 
   const onPointerDown = useCallback(
