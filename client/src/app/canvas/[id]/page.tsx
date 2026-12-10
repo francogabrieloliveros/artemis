@@ -23,6 +23,7 @@ export default function CanvasPage() {
   const [tool, setTool] = useState<Tools>("pen");
   const [brushSize, setBrushSize] = useState(4);
   const [color, setColor] = useState("#000000");
+  const [showSize, setShowSize] = useState(false);
 
   const {
     scale,
@@ -65,6 +66,8 @@ export default function CanvasPage() {
     },
     onPenSelect: () => setTool("pen"),
     onEraserSelect: () => setTool("eraser"),
+    onSetBrushSize: setBrushSize,
+    setShowSize: setShowSize,
   });
 
   const onPointerDown = useCallback(
@@ -149,6 +152,8 @@ export default function CanvasPage() {
         onRedo={redo}
         canUndo={canUndo}
         canRedo={canRedo}
+        showSize={showSize}
+        setShowSize={setShowSize}
       />
     </div>
   );

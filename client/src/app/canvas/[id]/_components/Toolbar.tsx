@@ -1,11 +1,12 @@
 "use client";
 
-import { useRef, useEffect, useState } from "react";
+import { useRef, useEffect, Dispatch, SetStateAction } from "react";
 import { PencilLine, Eraser, Undo, Redo, CircleDot } from "lucide-react";
 import { ColorPickerPopover } from "@/components/ColorPicker";
 import { BrushSizeSlider } from "@/components/BrushSizeSlider";
 import type { ReactNode } from "react";
 import type { Tools } from "@/types/tools";
+import { BRUSH_SIZE_MIN, BRUSH_SIZE_MAX } from "@/types/config";
 
 interface ToolbarProps {
   tool: Tools;
@@ -17,6 +18,8 @@ interface ToolbarProps {
   onRedo: () => void;
   canUndo: boolean;
   canRedo: boolean;
+  showSize: boolean;
+  setShowSize: Dispatch<SetStateAction<boolean>>;
 }
 
 function IconButton({
@@ -58,9 +61,10 @@ export default function Toolbar({
   onRedo,
   canUndo,
   canRedo,
+  showSize,
+  setShowSize,
 }: ToolbarProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const [showSize, setShowSize] = useState(false);
 
   useEffect(() => {
     const onPointerDown = (e: PointerEvent) => {
@@ -82,7 +86,12 @@ export default function Toolbar({
     >
       {showSize && (
         <div>
-          <BrushSizeSlider value={brushSize} onChange={setBrushSize} />
+          <BrushSizeSlider
+            value={brushSize}
+            onChange={setBrushSize}
+            min={BRUSH_SIZE_MIN}
+            max={BRUSH_SIZE_MAX}
+          />
         </div>
       )}
 
