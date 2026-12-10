@@ -7,7 +7,7 @@ export function draw(ctx: CanvasRenderingContext2D, strokes: Stroke[]) {
   for (const s of strokes) {
     ctx.beginPath();
 
-    ctx.strokeStyle = s.color;
+    ctx.strokeStyle = s.erase ? "#000000" : s.color;
     ctx.lineWidth = s.width;
     ctx.globalCompositeOperation = s.erase ? "destination-out" : "source-over";
 
