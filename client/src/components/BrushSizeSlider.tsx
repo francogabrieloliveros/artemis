@@ -23,7 +23,7 @@ export function BrushSizeSlider({ value, onChange }: BrushSizeSliderProps) {
           max={MAX}
           value={value}
           onChange={(e) => onChange(clamp(Number(e.target.value)))}
-          className="h-4 w-10 border-none text-right text-sm [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+          className="h-4 w-12 dark:bg-transparent bg-transparent border-none text-right text-sm [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
         />
       </div>
       <Slider
