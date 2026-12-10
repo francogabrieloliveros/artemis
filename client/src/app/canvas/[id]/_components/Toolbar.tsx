@@ -123,7 +123,7 @@ export default function Toolbar({
         <IconButton
           icon={<CircleDot strokeWidth={1} />}
           onClick={() => setShowSize((s) => !s)}
-          title="Brush size"
+          title="Brush size ([ or ])"
         />
         <ColorPickerPopover onChange={setColor} />
       </div>
