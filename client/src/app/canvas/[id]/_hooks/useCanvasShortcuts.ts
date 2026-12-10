@@ -10,6 +10,7 @@ interface ShortcutHandlers {
   onResetView: () => void;
   onWindowBlur: () => void;
   onPenSelect: () => void;
+  onEraserSelect: () => void;
 }
 
 export function useCanvasShortcuts(handlers: ShortcutHandlers) {
@@ -59,6 +60,10 @@ export function useCanvasShortcuts(handlers: ShortcutHandlers) {
         case "p":
           e.preventDefault();
           h.onPenSelect();
+          break;
+        case "e":
+          e.preventDefault();
+          h.onEraserSelect();
           break;
         case "0":
           e.preventDefault();

@@ -64,6 +64,7 @@ export default function CanvasPage() {
       endPan();
     },
     onPenSelect: () => setTool("pen"),
+    onEraserSelect: () => setTool("eraser"),
   });
 
   const onPointerDown = useCallback(
