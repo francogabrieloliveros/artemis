@@ -6,6 +6,7 @@ import { ColorPickerPopover } from "@/components/ColorPicker";
 import { BrushSizeSlider } from "@/components/BrushSizeSlider";
 import type { ReactNode } from "react";
 import type { Tools } from "@/types/tools";
+import { BRUSH_SIZE_MIN, BRUSH_SIZE_MAX } from "@/types/config";
 
 interface ToolbarProps {
   tool: Tools;
@@ -82,7 +83,12 @@ export default function Toolbar({
     >
       {showSize && (
         <div>
-          <BrushSizeSlider value={brushSize} onChange={setBrushSize} />
+          <BrushSizeSlider
+            value={brushSize}
+            onChange={setBrushSize}
+            min={BRUSH_SIZE_MIN}
+            max={BRUSH_SIZE_MAX}
+          />
         </div>
       )}
 

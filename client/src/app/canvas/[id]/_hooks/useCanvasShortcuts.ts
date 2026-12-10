@@ -1,5 +1,7 @@
-import { useEffect, useRef } from "react";
+import { Dispatch, SetStateAction, useEffect, useRef } from "react";
 import { isTypingTarget } from "../_helpers/isTyping";
+import { clamp } from "@/components/BrushSizeSlider";
+import { BRUSH_STEP, BRUSH_SIZE_MIN, BRUSH_SIZE_MAX } from "@/types/config";
 
 interface ShortcutHandlers {
   onUndo: () => void;
@@ -11,6 +13,7 @@ interface ShortcutHandlers {
   onWindowBlur: () => void;
   onPenSelect: () => void;
   onEraserSelect: () => void;
+  onSetBrushSize: Dispatch<SetStateAction<number>>;
 }
 
 export function useCanvasShortcuts(handlers: ShortcutHandlers) {
@@ -48,6 +51,18 @@ export function useCanvasShortcuts(handlers: ShortcutHandlers) {
         case "-":
           e.preventDefault();
           h.onZoomStep(-1);
+          break;
+        case "[":
+          e.preventDefault();
+          h.onSetBrushSize((prev) =>
+            clamp(prev - BRUSH_STEP, BRUSH_SIZE_MIN, BRUSH_SIZE_MAX),
+          );
+          break;
+        case "]":
+          e.preventDefault();
+          h.onSetBrushSize((prev) =>
+            clamp(prev + BRUSH_STEP, BRUSH_SIZE_MIN, BRUSH_SIZE_MAX),
+          );
           break;
         case ",":
           e.preventDefault();
