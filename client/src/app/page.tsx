@@ -19,6 +19,7 @@ export default function Home() {
     <div>
       <GradientBackground />
       <Header />
+
       <main className="mt-20 mb-80">
         <section className="flex flex-col justify-center items-center min-h-[calc(100dvh-5rem)]">
           <Title size="clamp(2.25rem, 10dvw, 7rem)" />
