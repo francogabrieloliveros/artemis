@@ -3,6 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 import Canvas from "./_components/Canvas";
 import Toolbar from "./_components/Toolbar";
+import ZoomButtons from "./_components/ZoomButtons";
 import { useCanvasShortcuts } from "./_hooks/useCanvasShortcuts";
 import { useStrokeHistory } from "./_hooks/useStrokeHistory";
 import { useViewport } from "./_hooks/useViewport";
@@ -123,6 +124,8 @@ export default function CanvasPage() {
       ref={containerRef}
       className="fixed inset-0 overflow-hidden touch-none select-none bg-background"
     >
+      <ZoomButtons onZoomStep={zoomBy} />
+
       <div
         className={`absolute inset-0 ${cursor}`}
         onPointerDown={onPointerDown}
