@@ -4,7 +4,7 @@ import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import { Sun, Moon } from "lucide-react";
 
-export default function ThemeToggle() {
+export default function ThemeToggle({ className }: { className?: string }) {
   const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
@@ -20,10 +20,17 @@ export default function ThemeToggle() {
   return (
     <button
       onClick={() => setTheme(isDark ? "light" : "dark")}
-      className="px-1.5 py-1.5 rounded-xl hover:bg-secondary hover:shadow-sm transition-all"
+      className={`p-1.5 rounded-xl hover:bg-secondary hover:shadow-sm transition-all ${className}`}
       title={isDark ? "Switch to light mode" : "Switch to dark mode"}
     >
-      {isDark ? <Sun strokeWidth={1} /> : <Moon strokeWidth={1} />}
+      {isDark ? (
+        <Sun strokeWidth={1} className="active:scale-80 transition-transform" />
+      ) : (
+        <Moon
+          strokeWidth={1}
+          className="active:scale-80 transition-transform"
+        />
+      )}
     </button>
   );
 }

@@ -5,27 +5,32 @@ import Canvas from "./_components/Canvas";
 import Toolbar from "./_components/Toolbar";
 import ZoomButtons from "./_components/ZoomButtons";
 import RotateButtons from "./_components/RotateButtons";
+import Header from "./_components/Header";
+import ThemeToggle from "@/components/ThemeToggle";
+import CanvasSettings from "./_components/Settings";
 import { useCanvasShortcuts } from "./_hooks/useCanvasShortcuts";
 import { useStrokeHistory } from "./_hooks/useStrokeHistory";
 import { useViewport } from "./_hooks/useViewport";
 import type { Tools } from "@/types/tools";
-import type { Dimension } from "@/types/dimension";
+import type { CanvasConfig } from "@/types/canvas-config";
 
-const CANVAS_WIDTH = 1920;
-const CANVAS_HEIGHT = 1080;
+const sample: CanvasConfig = {
+  canvasCode: "L34ABF0",
+  width: 1920,
+  height: 1080,
+  public: true,
+};
 
 export default function CanvasPage() {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  const [dimension, _] = useState<Dimension>({
-    width: CANVAS_WIDTH,
-    height: CANVAS_HEIGHT,
-  });
+  const [canvasConfig, setCanvasConfig] = useState<CanvasConfig>(sample);
   const [tool, setTool] = useState<Tools>("pen");
   const [brushSize, setBrushSize] = useState(4);
   const [color, setColor] = useState("#000000");
   const [showSize, setShowSize] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
 
   const {
     scale,
@@ -41,7 +46,10 @@ export default function CanvasPage() {
     zoomBy,
     rotateBy,
     reset: resetView,
-  } = useViewport(containerRef, dimension);
+  } = useViewport(containerRef, {
+    width: canvasConfig.width,
+    height: canvasConfig.height,
+  });
 
   const {
     strokes,
@@ -125,7 +133,20 @@ export default function CanvasPage() {
       ref={containerRef}
       className="fixed inset-0 overflow-hidden touch-none select-none bg-background"
     >
-      <div className="fixed flex flex-col gap-1 top-2 right-2 z-50">
+      {showSettings ? (
+        <CanvasSettings
+          canvasConfig={canvasConfig}
+          setCanvasConfig={setCanvasConfig}
+          hideSettings={() => setShowSettings(false)}
+        />
+      ) : undefined}
+
+      <Header showSettings={() => setShowSettings(true)} />
+      <div className="fixed top-3 right-4 z-50">
+        <ThemeToggle className="bg-background" />
+      </div>
+
+      <div className="fixed flex flex-col gap-1 top-15 right-4 z-50">
         <ZoomButtons onZoomStep={zoomBy} />
         <RotateButtons onRotateStep={rotateBy} />
       </div>
@@ -140,8 +161,8 @@ export default function CanvasPage() {
       >
         <Canvas
           canvasRef={canvasRef}
-          width={dimension.width}
-          height={dimension.height}
+          width={canvasConfig.width}
+          height={canvasConfig.height}
           strokes={strokes}
           current={current}
           scale={scale}

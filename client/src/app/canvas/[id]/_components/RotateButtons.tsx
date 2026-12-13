@@ -1,3 +1,5 @@
+"use client";
+
 import { RotateCcw, RotateCw } from "lucide-react";
 
 export default function RotateButtons({

@@ -1,3 +1,5 @@
+"use client";
+
 import { ZoomOut, ZoomIn } from "lucide-react";
 
 export default function ZoomButtons({
