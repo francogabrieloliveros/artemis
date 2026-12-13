@@ -1,3 +1,5 @@
+"use client";
+
 import Icon from "@/assets/Icon";
 
 interface TitleProps {

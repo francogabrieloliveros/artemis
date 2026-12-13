@@ -23,7 +23,14 @@ export default function ThemeToggle({ className }: { className?: string }) {
       className={`p-1.5 rounded-xl hover:bg-secondary hover:shadow-sm transition-all ${className}`}
       title={isDark ? "Switch to light mode" : "Switch to dark mode"}
     >
-      {isDark ? <Sun strokeWidth={1} /> : <Moon strokeWidth={1} />}
+      {isDark ? (
+        <Sun strokeWidth={1} className="active:scale-80 transition-transform" />
+      ) : (
+        <Moon
+          strokeWidth={1}
+          className="active:scale-80 transition-transform"
+        />
+      )}
     </button>
   );
 }
