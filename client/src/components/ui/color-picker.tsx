@@ -11,7 +11,8 @@ import { Portal } from "@ark-ui/react/portal";
 import { CheckIcon, PipetteIcon } from "lucide-react";
 import type React from "react";
 import { cn } from "@/lib/utils";
-import { Button, type ButtonProps } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
+type ButtonProps = React.ComponentProps<typeof Button>;
 
 export const parseColor = parseColorArk;
 export const useColorPicker = useArkColorPicker;
@@ -219,25 +220,25 @@ export const ColorPickerSlider = (
   );
 };
 
-interface ColorPickerEyeDropperTrigger
-  extends
-    React.ComponentProps<typeof ArkColorPicker.EyeDropperTrigger>,
-    ButtonProps {}
+type ColorPickerEyeDropperTriggerProps = React.ComponentProps<
+  typeof ArkColorPicker.EyeDropperTrigger
+> &
+  Pick<ButtonProps, "variant" | "size">;
 
 export const ColorPickerEyeDropperTrigger = (
-  props: ColorPickerEyeDropperTrigger,
+  props: ColorPickerEyeDropperTriggerProps,
 ) => {
   const { variant = "outline", size = "icon-sm", children, ...rest } = props;
 
   return (
     <ArkColorPicker.EyeDropperTrigger
+      asChild
       data-slot="color-picker-eye-dropper"
       {...rest}
-      render={
-        <Button aria-label="Sample color" size={size} variant={variant} />
-      }
     >
-      {children ?? <PipetteIcon aria-hidden="true" />}
+      <Button aria-label="Sample color" size={size} variant={variant}>
+        {children ?? <PipetteIcon aria-hidden="true" />}
+      </Button>
     </ArkColorPicker.EyeDropperTrigger>
   );
 };

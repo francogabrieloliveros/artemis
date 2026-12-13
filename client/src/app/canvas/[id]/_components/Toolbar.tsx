@@ -72,7 +72,7 @@ export default function Toolbar({
     };
     window.addEventListener("pointerdown", onPointerDown);
     return () => window.removeEventListener("pointerdown", onPointerDown);
-  }, []);
+  }, [setShowSize]);
 
   const run = (action: () => void) => () => {
     action();
