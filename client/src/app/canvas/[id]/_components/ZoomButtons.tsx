@@ -8,7 +8,7 @@ export default function ZoomButtons({
   const buttonClass = "hover:bg-secondary px-2 py-1 transition-all";
 
   return (
-    <div className="fixed inline-flex border bg-card rounded-xl top-20 right-5 z-50">
+    <div className="inline-flex border bg-card rounded-xl">
       <button
         className={`${buttonClass} rounded-l-xl border-r`}
         onClick={() => onZoomStep(-1)}
