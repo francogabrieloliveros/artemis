@@ -5,11 +5,13 @@ import Canvas from "./_components/Canvas";
 import Toolbar from "./_components/Toolbar";
 import ZoomButtons from "./_components/ZoomButtons";
 import RotateButtons from "./_components/RotateButtons";
+import Header from "./_components/Header";
 import { useCanvasShortcuts } from "./_hooks/useCanvasShortcuts";
 import { useStrokeHistory } from "./_hooks/useStrokeHistory";
 import { useViewport } from "./_hooks/useViewport";
 import type { Tools } from "@/types/tools";
 import type { Dimension } from "@/types/dimension";
+import ThemeToggle from "@/components/ThemeToggle";
 
 const CANVAS_WIDTH = 1920;
 const CANVAS_HEIGHT = 1080;
@@ -125,7 +127,12 @@ export default function CanvasPage() {
       ref={containerRef}
       className="fixed inset-0 overflow-hidden touch-none select-none bg-background"
     >
-      <div className="fixed flex flex-col gap-1 top-2 right-2 z-50">
+      <Header />
+      <div className="fixed top-3 right-4 z-50">
+        <ThemeToggle className="bg-background" />
+      </div>
+
+      <div className="fixed flex flex-col gap-1 top-15 right-4 z-50">
         <ZoomButtons onZoomStep={zoomBy} />
         <RotateButtons onRotateStep={rotateBy} />
       </div>

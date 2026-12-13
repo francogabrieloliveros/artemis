@@ -56,7 +56,7 @@ export default function Canvas({
       ref={canvasRef}
       width={width * RES}
       height={height * RES}
-      className="absolute bg-white shadow-[0_8px_30px_rgb(0,0,0,0.12)]"
+      className="border absolute bg-white shadow-[0_8px_30px_rgb(0,0,0,0.12)]"
       style={{
         left: "50%",
         top: "50%",
