@@ -1,8 +1,8 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { AppController } from './app.controller.js';
-import { AppService } from './app.service.js';
+import { Test, TestingModule } from "@nestjs/testing";
+import { AppController } from "./app.controller.js";
+import { AppService } from "./app.service.js";
 
-describe('AppController', () => {
+describe("AppController", () => {
   let appController: AppController;
 
   beforeEach(async () => {
@@ -14,9 +14,22 @@ describe('AppController', () => {
     appController = app.get<AppController>(AppController);
   });
 
-  describe('root', () => {
-    it('should return "Hello World!"', () => {
-      expect(appController.getHello()).toBe('Hello World!');
+  describe("root", () => {
+    it("should return name, version, and status", () => {
+      expect(appController.getHello()).toEqual({
+        name: "Artemis API",
+        version: "1.0.0",
+        status: "running",
+      });
+    });
+  });
+
+  describe("health", () => {
+    it("should return status, timestamp, and version", () => {
+      const health = appController.getHealth();
+      expect(health.status).toBe("healthy");
+      expect(health.version).toBe("1.0.0");
+      expect(typeof health.timestamp).toBe("number");
     });
   });
 });
