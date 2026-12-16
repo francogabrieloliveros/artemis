@@ -5,4 +5,4 @@ import { UsersRepository } from "./users.repository.js";
   providers: [UsersRepository],
   exports: [UsersRepository],
 })
-export class AppModule {}
+export class UsersModule {}

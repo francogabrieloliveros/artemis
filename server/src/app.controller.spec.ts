@@ -15,8 +15,8 @@ describe("AppController", () => {
   });
 
   describe("root", () => {
-    it("should return name, version, and status", () => {
-      expect(appController.getHello()).toEqual({
+    it("should return name, version, and status", async () => {
+      expect(await appController.getHello()).toEqual({
         name: "Artemis API",
         version: "1.0.0",
         status: "running",
@@ -25,8 +25,8 @@ describe("AppController", () => {
   });
 
   describe("health", () => {
-    it("should return status, timestamp, and version", () => {
-      const health = appController.getHealth();
+    it("should return status, timestamp, and version", async () => {
+      const health = await appController.getHealth();
       expect(health.status).toBe("healthy");
       expect(health.version).toBe("1.0.0");
       expect(typeof health.timestamp).toBe("number");

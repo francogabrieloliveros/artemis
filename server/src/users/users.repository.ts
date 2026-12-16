@@ -1,9 +1,9 @@
 import { Injectable } from "@nestjs/common";
-import type { CreateUser, User } from "./schemas/user.schema.js";
+import type { User } from "./schemas/user.schema.js";
 
 @Injectable()
 export class UsersRepository {
-  // This is a palce holder
+  // This is a placeholder
   private readonly users: User[] = [
     {
       id: "550e8400-e29b-41d4-a716-446655440001",
@@ -20,11 +20,15 @@ export class UsersRepository {
   ];
 
   async findByEmail(email: string): Promise<User | undefined> {
-    return this.users.find((user) => user.email === email);
+    return this.users.find(
+      (user) => user.email.toLowerCase() === email.toLowerCase(),
+    );
   }
 
   async findByUsername(username: string): Promise<User | undefined> {
-    return this.users.find((user) => user.username === username);
+    return this.users.find(
+      (user) => user.username.toLowerCase() === username.toLowerCase(),
+    );
   }
 
   async findById(id: string): Promise<User | undefined> {
