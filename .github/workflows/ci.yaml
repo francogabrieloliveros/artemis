@@ -56,6 +56,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Copy .env.example to .env
+        run: cp .env.example .env
+
       - name: Run linter
         run: npm run lint
 
