@@ -14,11 +14,11 @@ export interface HealthResponse {
 
 @Injectable()
 export class AppService {
-  getHello(): RootResponse {
+  async getHello(): Promise<RootResponse> {
     return { name: "Artemis API", version: "1.0.0", status: "running" };
   }
 
-  getHealth(): HealthResponse {
+  async getHealth(): Promise<HealthResponse> {
     return {
       status: "healthy",
       timestamp: Date.now(),
