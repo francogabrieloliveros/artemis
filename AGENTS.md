@@ -20,15 +20,20 @@ Teach first, let me build, then review.
 - Artemis is a real-time collaborative drawing app: users create/join canvases
   by code, draw strokes, and eventually collaborate in real time.
 - GitHub: `github.com/francogabrieloliveros/artemis`
-- Current branch: `development`, clean. Work flows through `feat/...` / `fix/...`
-  branches and PRs into `development` (you will create these; guide me).
+- Current branch: `development`, clean and up to date with origin. It contains
+  the merged DevOps foundations PRs #30–#34 (issues #23–#28). New work flows
+  through `feat/...` / `fix/...` branches and PRs into `development`
+  (you will create these; guide me).
 - Conventional commits, e.g. `feat(client/canvas): added zoom buttons`.
 - Two independent npm projects; there is no root package.json/workspace:
   - `client/`: Next.js 16.5.0, React 19.3.1, TypeScript, Tailwind CSS 4,
     shadcn/ui components in `client/src/components/ui`, next-themes.
-    Scripts: `dev`, `build`, `start`, `lint`. No tests/typecheck script yet.
+    Scripts: `dev`, `build`, `start`, `lint`, `typecheck`
+    (`next typegen && tsc --noEmit` — typegen is required on a clean checkout
+    for the generated `LayoutProps`/route types). No client tests yet.
   - `server/`: NestJS 12, TypeScript, ESM-only, Vitest, oxlint, prettier.
-    Scripts: `build`, `lint`, `test`, `test:e2e`, `test:cov`, `start:prod`.
+    Scripts: `build`, `lint`, `typecheck`, `test`, `test:e2e`, `test:cov`,
+    `start:prod`.
 - Root `README.md` is STALE (describes a previous Socket.IO/Vercel app).
   Trust code over the README.
 - Version warnings from the repo AGENTS.md files: Next.js 16 and NestJS 12
@@ -44,8 +49,9 @@ deployment to a VPS, observability, load/failure testing remain Phase 6. The
 VPS push/deployment is the **very last step of the whole project** — I don't
 have a VPS set up yet.
 
-- **Immediate — DevOps foundations:** Dockerfiles/compose for local runs +
-  GitHub Actions checks (build-only; no registry push, no VPS).
+- **Immediate — DevOps foundations: DONE (steps 1–4 merged, PRs #30–#34;
+  step 5 acceptance gate is the immediate next task):** Dockerfiles/compose
+  for local runs + GitHub Actions checks (build-only; no registry push, no VPS).
 - **Phase 1 — Foundations:** HTTP/REST, finish backend (auth/sessions, canvas
   APIs), wire frontend to it. Docker from the immediate milestone.
 - **Phase 2 — PostgreSQL, self-managed locally in Docker:** Drizzle ORM,
@@ -86,17 +92,53 @@ erase }`, `Point { x; y }`, `CanvasConfig { canvasCode; width; height; public }`
   There is **no title** in the frontend types and there must not be one later.
 - `/login` and `/signup`: placeholder text only; no forms or API calls.
 
+### Done — DevOps foundations, immediate milestone (issues #23–#28, PRs #30–#34)
+
+- **Node pin (#23/PR30):** root `.nvmrc` = `24` (Node 24 LTS), `engines.node:
+  24.x` in both `package.json`s, client `@types/node` aligned `^20` → `^24`.
+  The same pin feeds Docker base images (`node:24-alpine`) and CI
+  `setup-node` (`node-version-file: ".nvmrc"`).
+- **Client Docker (#24/PR31):** multi-stage `client/Dockerfile` —
+  builder (`npm ci` + `next build` with `output: "standalone"` added to
+  `client/next.config.ts`) → runner (Alpine, non-root `nextjs` user,
+  copies `public/`, `.next/standalone/`, `.next/static/`, `CMD node
+  server.js`, `HOSTNAME=0.0.0.0`). Real `.dockerignore`; `client/.env.example`
+  contains `PORT=3000` only.
+- **Server Docker (#25/PR32):** multi-stage `server/Dockerfile` — builder
+  (`npm ci` + `nest build`, verified entrypoint `dist/main.js`) → runner
+  (Alpine, non-root `nestjs` user, installs **production** deps itself via
+  `npm ci --omit=dev`, copies `dist/`, `CMD node dist/main.js`,
+  `ENV PORT=3001`). Real `.dockerignore`; `server/.env.example` contains
+  `PORT=3001` only.
+- **Compose (#26/PR33):** root `docker-compose.yaml`, local only — `client`
+  `3000:3000`, `server` `3001:3001`, both built from the Dockerfiles.
+  **User's locked env design (do not relitigate):** no `environment:` keys
+  and no secrets in compose/Dockerfiles; each service uses `env_file`
+  pointing at its gitignored per-app `.env`, with `.env.example` kept in
+  sync at all times. Missing `.env` is an intentional fail-fast error —
+  fresh-clone setup is `cp server/.env.example server/.env` and
+  `cp client/.env.example client/.env`. No healthchecks/`depends_on` yet
+  (nothing to depend on; revisit with Postgres in Phase 2).
+- **CI (#27/PR34):** `.github/workflows/ci.yaml` — jobs `test_client`
+  (lint, typecheck, build), `test_server` (lint, typecheck, unit, e2e,
+  build), `docker_build` (`needs` both test jobs; build-only client+server
+  images via Buildx, no push/secrets). Verified on GitHub: PR #34 checks
+  all SUCCESS and the push run on `development` SUCCESS (Dec 15, 2026).
+  Note: merged triggers are `on: [push, pull_request]` (all branches),
+  broader than the original branch-filtered spec below — that is the
+  user's merged choice; don't silently change it.
+
 ### Not done
 
 - Backend: `server/` is the stock NestJS scaffold. `GET /` returns
   "Hello World!" (its e2e test asserts that), `AppModule` imports nothing,
-  listens on `PORT ?? 3000` — which collides with Next's default dev port.
-  No CORS, config validation, auth, WebSocket gateway, DB, or Redis yet.
+  listens on `PORT ?? 3000` in source — which would collide with Next's
+  default dev port, but Docker/compose resolve it operationally via
+  `PORT=3001` (image `ENV` + `server/.env`). No CORS, config validation,
+  auth, WebSocket gateway, DB, or Redis yet. No health endpoint beyond
+  the scaffold `GET /`.
 - No networking from the client: no fetch, WebSocket, or localStorage.
   No rooms, presence, sync, auth, sessions, or persistence.
-- DevOps: root `docker-compose.yaml`, both `Dockerfile`s, both
-  `.dockerignore`s, and both `.env.example`s are EMPTY (0 bytes). No
-  `.github/workflows`, no Node version pin, no health endpoint.
 
 ## Locked product/architecture decisions
 
@@ -183,6 +225,13 @@ Transport
 - Phase 3 real-time transport is native WebSockets via Nest gateways/ws.
 Do not add Socket.IO.
 Immediate milestone: DevOps foundations (my task to implement)
+**Status as of Dec 15, 2026: steps 1–4 are DONE and merged (PRs #30–#34,
+issues #23–#28 all closed; CI verified green on GitHub). Step 5 is the
+immediate next task for the next agent: re-run the acceptance gate with me
+(`docker compose up --build`, client on localhost:3000, server on
+localhost:3001, CI green — compose/env setup per the locked env design in
+Current progress), then STOP at the review gate together before any
+Phase 1 backend work. Do not skip the gate.**
 Guide me through these steps one at a time; I write the code and run commands:
 1. Pin one Node version consistently (.nvmrc/engines, GitHub Actions
 setup-node, and Docker base images). Explain LTS choice first.
