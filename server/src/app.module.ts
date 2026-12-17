@@ -5,6 +5,7 @@ import { ConfigModule, ConfigService } from "@nestjs/config";
 import { envSchema } from "./env.validation.js";
 import { AuthModule } from "./auth/auth.module.js";
 import { UsersModule } from "./users/users.module.js";
+import { CanvasModule } from "./canvas/canvas.module.js";
 import { AuthenticationModule, google } from "@nestjs/authentication";
 
 @Module({
@@ -31,6 +32,7 @@ import { AuthenticationModule, google } from "@nestjs/authentication";
     }),
     AuthModule,
     UsersModule,
+    CanvasModule,
   ],
   controllers: [AppController],
   providers: [AppService],
