@@ -112,4 +112,15 @@ describe("AuthController (e2e)", () => {
       return request(app.getHttpServer()).get("/auth/me").expect(401);
     });
   });
+
+  describe("GET /auth/oidc/google/login", () => {
+    it("redirects to Google and sets the __Host-oidc_tx cookie", async () => {
+      const res = await request(app.getHttpServer())
+        .get("/auth/oidc/google/login?redirectTo=/canvas")
+        .expect(302);
+
+      expect(res.headers.location).toContain("accounts.google.com");
+      expect(res.headers["set-cookie"][0]).toContain("__Host-oidc_tx=");
+    });
+  });
 });

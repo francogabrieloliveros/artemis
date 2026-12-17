@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import type { User } from "./schemas/user.schema.js";
+import type { User, PublicUser } from "./schemas/user.schema.js";
 
 @Injectable()
 export class UsersRepository {
@@ -18,6 +18,24 @@ export class UsersRepository {
       password_hash: "helloWorld321",
     },
   ];
+  private readonly identities = new Map<string, string>();
+
+  async findByIdentity(
+    provider: string,
+    subject: string,
+  ): Promise<PublicUser | null> {
+    const id = this.identities.get(`${provider}:${subject}`);
+    return id ? ((await this.findById(id)) ?? null) : null;
+  }
+
+  async linkIdentity(
+    id: string,
+    provider: string,
+    subject: string,
+  ): Promise<PublicUser | null> {
+    this.identities.set(`${provider}:${subject}`, id);
+    return (await this.findById(id)) ?? null;
+  }
 
   async findByEmail(email: string): Promise<User | undefined> {
     return this.users.find(
@@ -35,8 +53,16 @@ export class UsersRepository {
     return this.users.find((user) => user.id === id);
   }
 
-  async create(data: Omit<User, "id">): Promise<User> {
-    const newUser: User = { id: crypto.randomUUID(), ...data };
+  async create(
+    data: Omit<User, "id" | "password_hash"> & {
+      password_hash?: string | null;
+    },
+  ): Promise<User> {
+    const newUser: User = {
+      id: crypto.randomUUID(),
+      ...data,
+      password_hash: data.password_hash ?? "",
+    };
 
     this.users.push(newUser);
     return newUser;
