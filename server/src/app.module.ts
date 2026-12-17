@@ -1,21 +1,31 @@
 import { Module } from "@nestjs/common";
 import { AppController } from "./app.controller.js";
 import { AppService } from "./app.service.js";
-import { ConfigModule } from "@nestjs/config";
+import { ConfigModule, ConfigService } from "@nestjs/config";
 import { envSchema } from "./env.validation.js";
 import { AuthModule } from "./auth/auth.module.js";
 import { UsersModule } from "./users/users.module.js";
-import { AuthenticationModule } from "@nestjs/authentication";
+import { AuthenticationModule, google } from "@nestjs/authentication";
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ validationSchema: envSchema }),
+    ConfigModule.forRoot({ validationSchema: envSchema, isGlobal: true }),
     AuthenticationModule.forRootAsync({
-      useFactory: () => ({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
         session: {
           absoluteTtl: "14d",
           idleTtl: "3d",
           trustedOrigins: ["http://localhost:3001"],
+        },
+        oidc: {
+          callbackUrl: `${config.getOrThrow<string>("APP_URL")}/auth/oidc/:provider/callback`,
+          providers: {
+            google: google({
+              clientId: config.getOrThrow<string>("GOOGLE_CLIENT_ID"),
+              clientSecret: config.getOrThrow<string>("GOOGLE_CLIENT_SECRET"),
+            }),
+          },
         },
       }),
     }),
