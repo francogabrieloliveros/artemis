@@ -7,84 +7,67 @@ import {
   Post,
   UnauthorizedException,
 } from "@nestjs/common";
-import { AuthService } from "./auth.service.js";
 import {
   Authenticate,
-  Public,
-  TokenService,
   CurrentUser,
+  Public,
+  SignInService,
 } from "@nestjs/authentication";
+import { AuthService } from "./auth.service.js";
 import { type SignUpDto, signUpSchema } from "./dto/signup.dto.js";
 import { type LoginDto, loginSchema } from "./dto/login.dto.js";
-import { type RefreshDto, refreshSchema } from "./dto/refresh.dto.js";
-import { type User } from "../users/schemas/user.schema.js";
+import { type PublicUser } from "../users/schemas/user.schema.js";
 
 @Public()
 @Controller("auth")
 export class AuthController {
   constructor(
     private readonly authService: AuthService,
-    private readonly tokenService: TokenService,
+    private readonly signInService: SignInService,
   ) {}
 
   @Post("sign-up")
   @HttpCode(HttpStatus.CREATED)
-  async signup(@Body({ schema: signUpSchema }) body: SignUpDto) {
-    const user = await this.authService.register(
+  async signup(
+    @Body({ schema: signUpSchema }) body: SignUpDto,
+  ): Promise<{ user: PublicUser }> {
+    const user = (await this.authService.register(
       body.username,
       body.email,
       body.password,
-    );
+    )) as PublicUser;
 
-    const {
-      accessToken: access_token,
-      refreshToken: refresh_token,
-      expiresIn: expires_in,
-    } = await this.tokenService.issue(user.id, {
+    await this.signInService.signIn(user.id, {
       method: "password",
-      claims: { amr: ["pwd"] },
     });
-
-    return { user, access_token, refresh_token, expires_in };
+    return { user };
   }
 
   @Post("login")
   @HttpCode(HttpStatus.OK)
-  async login(@Body({ schema: loginSchema }) body: LoginDto) {
+  async login(
+    @Body({ schema: loginSchema }) body: LoginDto,
+  ): Promise<{ user: PublicUser }> {
     const user = await this.authService.validate(body.email, body.password);
     if (!user) throw new UnauthorizedException("Invalid email or password");
 
-    const {
-      accessToken: access_token,
-      refreshToken: refresh_token,
-      expiresIn: expires_in,
-    } = await this.tokenService.issue(user.id, {
+    await this.signInService.signIn(user.id, {
       method: "password",
-      claims: { amr: ["pwd"] },
     });
-
-    return { user, access_token, refresh_token, expires_in };
+    return { user };
   }
 
   @Post("logout")
-  @HttpCode(HttpStatus.OK)
-  @Authenticate()
-  async logout(@CurrentUser() user: User) {
-    return await this.tokenService.revokeAll(user.id);
-  }
-
-  @Post("/refresh")
-  @Public()
-  @HttpCode(HttpStatus.OK)
-  async refresh(@Body({ schema: refreshSchema }) body: RefreshDto) {
-    return await this.tokenService.refresh(body.refreshToken);
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async logout() {
+    if (!(await this.signInService.signOut()))
+      throw new UnauthorizedException("No active session");
   }
 
   @Get("me")
   @HttpCode(HttpStatus.OK)
   @Authenticate()
-  async me(@CurrentUser() user: User) {
-    const { password_hash: _, ...publicDetails } = user;
-    return publicDetails;
+  async me(@CurrentUser() user: PublicUser) {
+    return user;
   }
 }

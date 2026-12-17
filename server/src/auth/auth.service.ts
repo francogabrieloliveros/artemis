@@ -1,6 +1,7 @@
 import { ConflictException, Injectable } from "@nestjs/common";
 import { PasswordHasher } from "@nestjs/authentication";
 import { UsersRepository } from "../users/users.repository.js";
+import { PublicUser } from "../users/schemas/user.schema.js";
 
 @Injectable()
 export class AuthService {
@@ -9,7 +10,11 @@ export class AuthService {
     private readonly passwordHasher: PasswordHasher,
   ) {}
 
-  async register(username: string, email: string, password: string) {
+  async register(
+    username: string,
+    email: string,
+    password: string,
+  ): Promise<PublicUser | null> {
     if (await this.userRepository.findByEmail(email))
       throw new ConflictException("Email already used");
 
@@ -26,12 +31,13 @@ export class AuthService {
     return publicDetails;
   }
 
-  async validate(email: string, password: string) {
+  async validate(email: string, password: string): Promise<PublicUser | null> {
     const found = await this.userRepository.findByEmail(email);
-    if (!found) return null;
-
-    if (!(await this.passwordHasher.verify(password, found.password_hash)))
-      return null;
+    const valid = await this.passwordHasher.verify(
+      password,
+      found?.password_hash,
+    );
+    if (!valid || !found?.password_hash) return null;
 
     if (this.passwordHasher.needsRehash(found.password_hash)) {
       // TODO: update hashed password in database

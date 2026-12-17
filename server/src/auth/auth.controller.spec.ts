@@ -1,14 +1,17 @@
 import { Test, TestingModule } from "@nestjs/testing";
+import { UnauthorizedException } from "@nestjs/common";
+import { SignInService } from "@nestjs/authentication";
 import { AuthController } from "./auth.controller.js";
 import { AuthService } from "./auth.service.js";
-import { TokenService } from "@nestjs/authentication";
-import { UnauthorizedException } from "@nestjs/common";
 import { type User } from "../users/schemas/user.schema.js";
 
 describe("AuthController", () => {
   let controller: AuthController;
   let authService: Partial<AuthService>;
-  let tokenService: Partial<TokenService>;
+  let signInService: {
+    signIn: ReturnType<typeof vi.fn>;
+    signOut: ReturnType<typeof vi.fn>;
+  };
 
   const mockUser: User = {
     id: "550e8400-e29b-41d4-a716-446655440001",
@@ -17,28 +20,24 @@ describe("AuthController", () => {
     password_hash: "hashed",
   };
 
-  const mockTokenPair = {
-    accessToken: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-    refreshToken: "opaque-refresh-token",
-    expiresIn: 900,
-  };
-
   beforeEach(async () => {
     authService = {
       register: vi.fn().mockResolvedValue(mockUser),
       validate: vi.fn().mockResolvedValue(mockUser),
     };
-    tokenService = {
-      issue: vi.fn().mockResolvedValue(mockTokenPair),
-      refresh: vi.fn().mockResolvedValue(mockTokenPair),
-      revokeAll: vi.fn().mockResolvedValue(undefined),
+
+    signInService = {
+      signIn: vi
+        .fn()
+        .mockResolvedValue({ session: { id: "session-id", mfa: "none" } }),
+      signOut: vi.fn().mockResolvedValue(true),
     };
 
     const module: TestingModule = await Test.createTestingModule({
       controllers: [AuthController],
       providers: [
         { provide: AuthService, useValue: authService },
-        { provide: TokenService, useValue: tokenService },
+        { provide: SignInService, useValue: signInService },
       ],
     }).compile();
 
@@ -46,7 +45,7 @@ describe("AuthController", () => {
   });
 
   describe("signup", () => {
-    it("returns user + snake_case tokens on success", async () => {
+    it("returns user without tokens on success", async () => {
       const result = await controller.signup({
         username: "newuser",
         email: "new@test.com",
@@ -58,21 +57,12 @@ describe("AuthController", () => {
         "new@test.com",
         "password123",
       );
-      expect(tokenService.issue).toHaveBeenCalledWith(mockUser.id, {
-        method: "password",
-        claims: { amr: ["pwd"] },
-      });
-      expect(result).toEqual({
-        user: mockUser,
-        access_token: mockTokenPair.accessToken,
-        refresh_token: mockTokenPair.refreshToken,
-        expires_in: mockTokenPair.expiresIn,
-      });
+      expect(result).toEqual({ user: mockUser });
     });
   });
 
   describe("login", () => {
-    it("returns user + snake_case tokens on valid credentials", async () => {
+    it("returns user without tokens for valid credentials", async () => {
       const result = await controller.login({
         email: "coco@gmail.com",
         password: "password123",
@@ -82,13 +72,7 @@ describe("AuthController", () => {
         "coco@gmail.com",
         "password123",
       );
-      expect(tokenService.issue).toHaveBeenCalled();
-      expect(result).toEqual({
-        user: mockUser,
-        access_token: mockTokenPair.accessToken,
-        refresh_token: mockTokenPair.refreshToken,
-        expires_in: mockTokenPair.expiresIn,
-      });
+      expect(result).toEqual({ user: mockUser });
     });
 
     it("throws 401 on invalid credentials", async () => {
@@ -104,29 +88,17 @@ describe("AuthController", () => {
   });
 
   describe("logout", () => {
-    it("revokes all user tokens, returns void", async () => {
-      const result = await controller.logout(mockUser);
+    it("revokes session and returns void", async () => {
+      const result = await controller.logout();
 
-      expect(tokenService.revokeAll).toHaveBeenCalledWith(mockUser.id);
       expect(result).toBeUndefined();
-    });
-  });
-
-  describe("refresh", () => {
-    it("returns new token pair (camelCase from TokenService)", async () => {
-      const result = await controller.refresh({
-        refreshToken: "valid-refresh-token",
-      });
-
-      expect(tokenService.refresh).toHaveBeenCalledWith("valid-refresh-token");
-      expect(result).toEqual(mockTokenPair);
     });
   });
 
   describe("me", () => {
     it("returns current user", async () => {
-      const result = await controller.me(mockUser);
       const { password_hash: _, ...pubMockUser } = mockUser;
+      const result = await controller.me(pubMockUser);
 
       expect(result).toEqual(pubMockUser);
     });

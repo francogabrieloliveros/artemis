@@ -12,6 +12,7 @@ async function bootstrap() {
   app.useGlobalPipes(new StandardSchemaValidationPipe());
   app.useGlobalFilters(new GlobalExceptionFilter());
   app.useGlobalInterceptors(new ResponseInterceptor());
+  app.enableCsrfProtection();
 
   await app.listen(app.get(ConfigService).get<number>("PORT") ?? 3001);
 }

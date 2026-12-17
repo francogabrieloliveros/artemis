@@ -16,4 +16,7 @@ export const userSchema = z.object({
   password_hash: z.string().min(1),
 });
 
+export const publicUserSchema = userSchema.omit("password_hash");
+
 export type User = z.infer<typeof userSchema>;
+export type PublicUser = Omit<User, "password_hash">;
