@@ -156,12 +156,11 @@ erase }`, `Point { x; y }`, `CanvasConfig { canvasCode; width; height; public }`
   (no fork/clone, no view-only mode).
 - Only the owner may change settings or delete the canvas.
 
-### Auth (Phase 1)
+### Auth (Phase 1) — **Session-based authentication**
 
 - Email + password, plus Google OAuth only (no GitHub/other providers).
 - Open registration.
-- Session: JWT in an httpOnly cookie (no sessions table). Explain expiry,
-  refresh, logout limits, and CSRF/SameSite considerations when we build it.
+- **Session: session-based auth using server-side session storage (no JWT in cookies, no sessions table).** Session cookies managed by `@nestjs/authentication` `SessionCookieProvider`. Explain session expiry, refresh via re-authentication, logout limits, and CSRF/SameSite considerations when we build it.
 - Auto-link Google to an existing password account when Google's **verified**
   email matches. Never auto-link unverified emails.
 - OAuth-only users have `password_hash = null` and must choose a username on
@@ -256,8 +255,7 @@ Caddy/Nginx, environments, secret delivery): final step of the whole project.
 - Exact dimension maximums and per-stroke points cap: enforce positive/bounded
 values aligned with the frontend now; choose exact caps when the Phase 1/3
 validation work is taught.
-- JWT expiry/refresh specifics: choose secure defaults and explain them when
-Phase 1 auth is built.
+- JWT expiry/refresh specifics: **removed — using session-based auth instead**. Choose secure defaults and explain them when Phase 1 auth is built.
 - Email verification, password reset, account deletion: post-MVP.
 - Public-listing thumbnails/snapshots: Phase 5 object storage.
 Working rules
@@ -269,4 +267,3 @@ decision above changes them; when in doubt, ask me rather than guessing.
 - Verify with real commands: lint, typecheck, tests, builds,
 docker compose up, and CI results. Report gaps honestly.
 - Never commit secrets; .env stays untracked, only .env.example placeholders.
-```
