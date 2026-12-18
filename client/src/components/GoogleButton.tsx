@@ -6,7 +6,7 @@ import { GoogleIconIcon } from "./icons/logos-google-icon";
 
 export function GoogleButton({ next = "/" }: { next?: string }) {
   const handleGoogle = () => {
-    window.location.href = googleLoginUrl(`${window.location.origin}${next}`);
+    window.location.href = googleLoginUrl(next === "/" ? undefined : next);
   };
 
   return (
