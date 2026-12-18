@@ -14,7 +14,7 @@ import { type CreateCanvasDto, createCanvasSchema } from "./dto/create.dto.js";
 import { updateCanvasSchema, type UpdateCanvasDto } from "./dto/update.dto.js";
 import { removeCanvasSchema, type RemoveCanvasDto } from "./dto/remove.dto.js";
 import { Canvas } from "./schema/canvas.schema.js";
-import { Authenticate, CurrentUser } from "@nestjs/authentication";
+import { Authenticate, CurrentUser, Public } from "@nestjs/authentication";
 import { type PublicUser } from "../users/schemas/user.schema.js";
 
 @Controller("canvas")
@@ -29,6 +29,7 @@ export class CanvasController {
   }
 
   @Get("public")
+  @Public()
   @HttpCode(HttpStatus.OK)
   async getPublicCanvases() {
     return this.canvasService.findAllPublic();
