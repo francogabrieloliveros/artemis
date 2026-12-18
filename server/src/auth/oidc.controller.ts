@@ -1,4 +1,4 @@
-import { Controller, Get, Param, Query, Redirect, Res } from "@nestjs/common";
+import { Controller, Get, Param, Query, Res } from "@nestjs/common";
 import { OidcService, Public } from "@nestjs/authentication";
 import { type Response } from "express";
 import { ConfigService } from "@nestjs/config";

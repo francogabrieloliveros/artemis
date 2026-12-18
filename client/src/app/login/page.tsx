@@ -80,7 +80,7 @@ export default function LoginPage() {
               type="submit"
               className="mt-10 w-full bg-primary text-white h-10 hover:bg-[#763FE9] hover:-translate-y-1/12 transition-all"
             >
-              Log in
+              {pending ? "Logging in..." : "Log in"}
             </Button>
 
             <GoogleButton />

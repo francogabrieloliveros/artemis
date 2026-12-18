@@ -95,7 +95,7 @@ export default function SignupPage() {
               type="submit"
               className="mt-10 w-full bg-primary text-white h-10 hover:bg-[#763FE9] hover:-translate-y-1/12 transition-all"
             >
-              Create account
+              {pending ? "Creating..." : "Create account"}
             </Button>
 
             <GoogleButton />
