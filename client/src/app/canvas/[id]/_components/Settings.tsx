@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, Dispatch, SetStateAction } from "react";
 import { X, Copy } from "lucide-react";
-import { CanvasConfig } from "@/types/canvas-config";
+import { CanvasConfig } from "@/types/canvas/canvas-config";
 import { Switch } from "@/components/ui/switch";
 
 export default function CanvasSettings({
