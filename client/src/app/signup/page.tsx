@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SubmitEvent, useState } from "react";
 import { useRouter } from "next/navigation";
-import { signUp, getErrorMessages } from "@/lib/api";
+import { signUp } from "@/lib/auth";
+import { getErrorMessages } from "@/lib/utils";
 import { toast } from "sonner";
 import { GoogleButton } from "@/components/GoogleButton";
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { googleLoginUrl } from "@/lib/api";
+import { googleLoginUrl } from "@/lib/auth";
 import { Button } from "./ui/button";
 import { GoogleIconIcon } from "./icons/logos-google-icon";
 
