@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import CanvasView from "./_components/CanvasView";
 import { useCanvas } from "./_hooks/useCanvas";
 import { Suspense } from "react";
+import { getMe } from "@/lib/auth";
 
 function Message({
   title,
@@ -26,12 +27,25 @@ export function CanvasGate() {
   const state = useCanvas();
   const router = useRouter();
   const pathname = usePathname();
+  const [isOwner, setIsOwner] = useState<boolean>(false);
 
   useEffect(() => {
     if (state.status === "unauthenticated") {
       router.replace(`/login?next=${encodeURIComponent(pathname)}`);
     }
   }, [state.status, router, pathname]);
+
+  const ownerId = (state as { config?: { ownerId?: string } }).config?.ownerId;
+  useEffect(() => {
+    if (!ownerId) return;
+    let active = true;
+    getMe().then((me) => {
+      if (active) setIsOwner(ownerId === me?.id);
+    });
+    return () => {
+      active = false;
+    };
+  }, [ownerId]);
 
   switch (state.status) {
     case "loading":
@@ -58,7 +72,7 @@ export function CanvasGate() {
         </Message>
       );
     case "ready":
-      return <CanvasView initialConfig={state.config} />;
+      return <CanvasView initialConfig={state.config} isOwner={isOwner} />;
   }
 }
 

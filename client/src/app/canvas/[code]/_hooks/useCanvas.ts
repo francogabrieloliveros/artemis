@@ -44,6 +44,7 @@ export function useCanvas(): CanvasState {
           height: canvas.height,
           canvasCode: canvas.code,
           public: canvas.is_public,
+          ownerId: canvas.owner_id,
         };
         setResult({ code, state: { status: "ready", config } });
       })

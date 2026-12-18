@@ -16,9 +16,13 @@ import type { CanvasConfig } from "@/types/canvas/canvas-config";
 
 type CanvasViewProps = {
   initialConfig: CanvasConfig;
+  isOwner: boolean;
 };
 
-export default function CanvasView({ initialConfig }: CanvasViewProps) {
+export default function CanvasView({
+  initialConfig,
+  isOwner,
+}: CanvasViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -135,6 +139,7 @@ export default function CanvasView({ initialConfig }: CanvasViewProps) {
           canvasConfig={canvasConfig}
           setCanvasConfig={setCanvasConfig}
           hideSettings={() => setShowSettings(false)}
+          disabled={!isOwner}
         />
       ) : undefined}
 
