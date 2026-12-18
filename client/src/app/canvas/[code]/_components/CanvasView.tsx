@@ -1,31 +1,28 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import Canvas from "./_components/Canvas";
-import Toolbar from "./_components/Toolbar";
-import ZoomButtons from "./_components/ZoomButtons";
-import RotateButtons from "./_components/RotateButtons";
-import Header from "./_components/Header";
+import Canvas from "./Canvas";
+import Toolbar from "./Toolbar";
+import ZoomButtons from "./ZoomButtons";
+import RotateButtons from "./RotateButtons";
+import Header from "./Header";
 import ThemeToggle from "@/components/ThemeToggle";
-import CanvasSettings from "./_components/Settings";
-import { useCanvasShortcuts } from "./_hooks/useCanvasShortcuts";
-import { useStrokeHistory } from "./_hooks/useStrokeHistory";
-import { useViewport } from "./_hooks/useViewport";
+import CanvasSettings from "./Settings";
+import { useCanvasShortcuts } from "../_hooks/useCanvasShortcuts";
+import { useStrokeHistory } from "../_hooks/useStrokeHistory";
+import { useViewport } from "../_hooks/useViewport";
 import type { Tools } from "@/types/tools";
 import type { CanvasConfig } from "@/types/canvas/canvas-config";
 
-const sample: CanvasConfig = {
-  canvasCode: "L34ABF0",
-  width: 1920,
-  height: 1080,
-  public: true,
+type CanvasViewProps = {
+  initialConfig: CanvasConfig;
 };
 
-export default function CanvasPage() {
+export default function CanvasView({ initialConfig }: CanvasViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  const [canvasConfig, setCanvasConfig] = useState<CanvasConfig>(sample);
+  const [canvasConfig, setCanvasConfig] = useState<CanvasConfig>(initialConfig);
   const [tool, setTool] = useState<Tools>("pen");
   const [brushSize, setBrushSize] = useState(4);
   const [color, setColor] = useState("#000000");
