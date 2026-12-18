@@ -17,7 +17,7 @@ import { AuthenticationModule, google } from "@nestjs/authentication";
         session: {
           absoluteTtl: "14d",
           idleTtl: "3d",
-          trustedOrigins: ["http://localhost:3001"],
+          trustedOrigins: [config.getOrThrow<string>("CLIENT_URL")],
         },
         oidc: {
           callbackUrl: `${config.getOrThrow<string>("APP_URL")}/auth/oidc/:provider/callback`,
