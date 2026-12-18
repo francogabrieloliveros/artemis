@@ -5,9 +5,36 @@ import GradientBackground from "@/components/GradientBackground";
 import Title from "@/components/Title";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { GoogleIconIcon } from "@/components/icons/logos-google-icon";
+import { SubmitEvent, useState } from "react";
+import { useRouter } from "next/navigation";
+import { signUp, getErrorMessages } from "@/lib/api";
+import { toast } from "sonner";
+import { GoogleButton } from "@/components/GoogleButton";
 
 export default function SignupPage() {
+  const router = useRouter();
+  const [pending, setPending] = useState(false);
+
+  async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setPending(true);
+
+    const form = new FormData(e.currentTarget);
+    try {
+      const user = await signUp({
+        username: String(form.get("username")),
+        email: String(form.get("email")),
+        password: String(form.get("password")),
+      });
+      toast.success(`Account created. Welcome, ${user.username}`);
+      router.push("/");
+    } catch (error) {
+      getErrorMessages(error).forEach((message) => toast.error(message));
+    } finally {
+      setPending(false);
+    }
+  }
+
   return (
     <div className="relative min-h-screen">
       <GradientBackground />
@@ -21,9 +48,9 @@ export default function SignupPage() {
           </h1>
           <p className="mt-2 text-sm">Sign up to join or create a canvas.</p>
 
-          <form onSubmit={(e) => e.preventDefault()} className="mt-8 space-y-5">
+          <form onSubmit={handleSubmit} className="mt-8 space-y-3">
             <div className="space-y-2">
-              <label className="font-extralight" htmlFor="username">
+              <label className="text-sm" htmlFor="username">
                 Username
               </label>
               <Input
@@ -37,7 +64,9 @@ export default function SignupPage() {
             </div>
 
             <div className="space-y-2">
-              <label htmlFor="email">Email address</label>
+              <label htmlFor="email" className="text-sm">
+                Email address
+              </label>
               <Input
                 className="h-10"
                 id="email"
@@ -49,7 +78,9 @@ export default function SignupPage() {
             </div>
 
             <div className="space-y-2">
-              <label htmlFor="password">Password</label>
+              <label htmlFor="password" className="text-sm">
+                Password
+              </label>
               <Input
                 className="h-10"
                 id="password"
@@ -67,14 +98,7 @@ export default function SignupPage() {
               Create account
             </Button>
 
-            <Button
-              type="button"
-              variant="outline"
-              className="w-full h-10 hover:bg-secondary hover:-translate-y-1/12 transition-all"
-            >
-              <GoogleIconIcon />
-              Sign up with Google
-            </Button>
+            <GoogleButton />
           </form>
 
           <p className="mt-6 text-center text-sm">
