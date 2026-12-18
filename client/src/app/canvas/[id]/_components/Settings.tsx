@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, Dispatch, SetStateAction } from "react";
 import { X, Copy } from "lucide-react";
-import { CanvasConfig } from "@/types/canvas-config";
+import { CanvasConfig } from "@/types/canvas/canvas-config";
 import { Switch } from "@/components/ui/switch";
 
 export default function CanvasSettings({
@@ -18,11 +18,6 @@ export default function CanvasSettings({
 
   const sectionRef = useRef<HTMLElement>(null);
 
-  // The canvas container listens to wheel natively (useViewport) and zooms/pans.
-  // React's onWheel stopPropagation runs at the React root, too late to stop that
-  // native listener, so use a native listener here to halt the wheel before it
-  // reaches the canvas container. stopPropagation only stops other handlers — the
-  // settings content itself still scrolls on small screens (default action kept).
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;

@@ -1,4 +1,4 @@
-import { type Dimension } from "./dimension";
+import { type Dimension } from "../dimension";
 
 export type CanvasConfig = Dimension & {
   canvasCode: string;

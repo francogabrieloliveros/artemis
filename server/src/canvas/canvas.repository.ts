@@ -7,7 +7,16 @@ export class CanvasRepository {
   constructor(private readonly usersRepository: UsersRepository) {}
 
   // This is a placeholder
-  private readonly canvases: Canvas[] = [];
+  private readonly canvases: Canvas[] = [
+    {
+      id: crypto.randomUUID(),
+      owner_id: "550e8400-e29b-41d4-a716-446655440002",
+      width: 1920,
+      height: 1080,
+      is_public: true,
+      code: "FFFFFFF",
+    },
+  ];
 
   async findByCode(code: string): Promise<Canvas | undefined> {
     return this.canvases.find((canvas) => canvas.code === code);

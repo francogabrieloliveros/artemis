@@ -12,7 +12,7 @@ import { useCanvasShortcuts } from "./_hooks/useCanvasShortcuts";
 import { useStrokeHistory } from "./_hooks/useStrokeHistory";
 import { useViewport } from "./_hooks/useViewport";
 import type { Tools } from "@/types/tools";
-import type { CanvasConfig } from "@/types/canvas-config";
+import type { CanvasConfig } from "@/types/canvas/canvas-config";
 
 const sample: CanvasConfig = {
   canvasCode: "L34ABF0",
