@@ -131,7 +131,7 @@ describe("CanvasController (e2e)", () => {
         .expect((res) => {
           expect(Array.isArray(res.body)).toBe(true);
           expect(res.body.length).toBeGreaterThan(0);
-          const canvas = res.body[0];
+          const canvas = res.body[1];
           expect(canvas).toHaveProperty("code");
           expect(canvas).toHaveProperty("username", "canvasowner");
           expect(canvas).toHaveProperty("width");
