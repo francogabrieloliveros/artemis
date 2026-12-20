@@ -17,13 +17,13 @@ export class CanvasService {
     const CODE_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
     const CODE_LENGTH = 7;
 
-    let code: string = "";
-
-    while (!code || (await this.canvasRepository.findByCode(code))) {
+    let code: string;
+    do {
+      code = "";
       for (let i = 0; i < CODE_LENGTH; i++) {
         code += CODE_ALPHABET[randomInt(0, CODE_ALPHABET.length)];
       }
-    }
+    } while (await this.canvasRepository.findByCode(code));
     return code;
   }
 
