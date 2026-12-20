@@ -18,7 +18,7 @@ export class DrizzleSessionStore implements SessionStore, OidcStateStore {
     @InjectDrizzle() private readonly db: Database,
     storage: AuthenticationStorage,
   ) {
-    storage.registerSource({ sessions: this });
+    storage.registerSource({ sessions: this, oidcStates: this });
   }
 
   async getSession(id: string): Promise<SessionRecord | undefined> {

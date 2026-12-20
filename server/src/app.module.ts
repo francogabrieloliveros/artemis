@@ -10,6 +10,7 @@ import { AuthenticationModule, google } from "@nestjs/authentication";
 import { DrizzleModule } from "@nestjs/drizzle";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { relations } from "./db/relations.js";
+import { DrizzleSessionStore } from "./auth/providers/drizzle-session.provider.js";
 
 @Module({
   imports: [
@@ -46,6 +47,6 @@ import { relations } from "./db/relations.js";
     CanvasModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService, DrizzleSessionStore],
 })
 export class AppModule {}
