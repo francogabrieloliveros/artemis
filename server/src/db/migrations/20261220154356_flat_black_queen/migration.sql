@@ -12,6 +12,27 @@ CREATE TABLE "canvases" (
 	CONSTRAINT "height_positive_check" CHECK ("height" > 0)
 );
 --> statement-breakpoint
+CREATE TABLE "oidc_states" (
+	"state" text PRIMARY KEY,
+	"provider" text NOT NULL,
+	"nonce" text,
+	"code_verifier" text NOT NULL,
+	"redirect_to" text,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"expires_at" timestamp with time zone NOT NULL,
+	"link_user_id" uuid,
+	"link_session_id" text
+);
+--> statement-breakpoint
+CREATE TABLE "sessions" (
+	"id" text PRIMARY KEY,
+	"user_id" uuid NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"expires_at" timestamp with time zone NOT NULL,
+	"last_active_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"metadata" jsonb
+);
+--> statement-breakpoint
 CREATE TABLE "strokes" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
 	"canvas_id" uuid NOT NULL,
@@ -35,5 +56,7 @@ CREATE TABLE "users" (
 );
 --> statement-breakpoint
 ALTER TABLE "canvases" ADD CONSTRAINT "canvases_owner_id_users_id_fkey" FOREIGN KEY ("owner_id") REFERENCES "users"("id") ON DELETE CASCADE;--> statement-breakpoint
+ALTER TABLE "oidc_states" ADD CONSTRAINT "oidc_states_link_user_id_users_id_fkey" FOREIGN KEY ("link_user_id") REFERENCES "users"("id") ON DELETE CASCADE;--> statement-breakpoint
+ALTER TABLE "sessions" ADD CONSTRAINT "sessions_user_id_users_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "strokes" ADD CONSTRAINT "strokes_canvas_id_canvases_id_fkey" FOREIGN KEY ("canvas_id") REFERENCES "canvases"("id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "strokes" ADD CONSTRAINT "strokes_author_id_users_id_fkey" FOREIGN KEY ("author_id") REFERENCES "users"("id");
