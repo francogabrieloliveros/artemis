@@ -30,4 +30,10 @@ export const relations = defineRelations(schema, (r) => ({
       to: r.users.id,
     }),
   },
+  oidcStates: {
+    user: r.one.users({
+      from: r.oidcStates.link_user_id,
+      to: r.users.id,
+    }),
+  },
 }));
