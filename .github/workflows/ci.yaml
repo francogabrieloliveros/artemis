@@ -41,7 +41,20 @@ jobs:
     defaults:
       run:
         working-directory: ./server
-
+    services:
+      postgres:
+        image: postgres:19
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: artemis
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d artemis"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -59,11 +72,17 @@ jobs:
       - name: Copy .env.example to .env
         run: cp .env.example .env
 
+      - name: Set DATABASE_URL for CI Postgres
+        run: echo 'DATABASE_URL=postgresql://postgres:postgres@localhost:5432/artemis' >> .env
+
       - name: Run linter
         run: npm run lint
 
       - name: Run typecheck
         run: npm run typecheck
+
+      - name: Run database migrations
+        run: npm run db:migrate
 
       - name: Unit tests
         run: npm test
