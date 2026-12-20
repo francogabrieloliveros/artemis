@@ -13,6 +13,9 @@ RUN addgroup --system --gid 1001 nodejs \
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 COPY --from=builder --chown=nestjs:nodejs /app/dist ./dist
+COPY --from=builder --chown=nestjs:nodejs /app/drizzle.config.ts ./drizzle.config.ts
+COPY --from=builder --chown=nestjs:nodejs /app/src/db/migrations ./src/db/migrations
+COPY --from=builder --chown=nestjs:nodejs /app/src/db/schema.ts ./src/db/schema.ts
 USER nestjs
 EXPOSE 3001
-CMD ["node", "dist/main.js"]
+CMD ["sh", "-c", "npm run db:migrate && node dist/main.js"]
