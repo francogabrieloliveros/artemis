@@ -14,7 +14,6 @@ import { CanvasConfig } from "@/types/canvas/canvas-config";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import { editCanvasConfig } from "@/lib/canvas";
-import { getMe } from "@/lib/auth";
 
 export default function CanvasSettings({
   canvasConfig,
@@ -59,7 +58,6 @@ export default function CanvasSettings({
     if (disabled) return;
 
     await editCanvasConfig(canvasConfig.canvasCode, {
-      requester_id: (await getMe())!.id,
       width: parseInt(draft.width),
       height: parseInt(draft.height),
       is_public: draft.public,

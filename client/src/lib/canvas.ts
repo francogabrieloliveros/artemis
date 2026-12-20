@@ -5,7 +5,6 @@ import { type CreateCanvasDto } from "@/types/canvas/create-canvas.dto";
 import { type Canvas } from "@/types/canvas/canvas";
 import { type PublicCanvas } from "@/types/canvas/public-canvas";
 import { type EditCanvasDto } from "@/types/canvas/edit-canvas.dto";
-import { DeleteCanvasDto } from "@/types/canvas/delete-canvas.dto";
 
 export async function createCanvas(dto: CreateCanvasDto): Promise<Canvas> {
   const res = await api.post<ApiResponse<Canvas>>("/canvas", dto);
@@ -31,11 +30,8 @@ export async function editCanvasConfig(
   return unwrap(res.data);
 }
 
-export async function deleteCanvas(
-  code: string,
-  body: DeleteCanvasDto,
-): Promise<void> {
-  await api.delete(`/canvas/${encodeURIComponent(code)}`, { data: body });
+export async function deleteCanvas(code: string): Promise<void> {
+  await api.delete(`/canvas/${encodeURIComponent(code)}`);
 }
 
 export async function listPublicCanvases(): Promise<PublicCanvas[]> {

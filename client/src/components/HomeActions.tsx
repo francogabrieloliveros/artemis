@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 import { useRouter } from "next/navigation";
 import { isAxiosError } from "axios";
 import Modal from "@/components/Modal";
@@ -32,7 +32,7 @@ function Errors({ messages }: { messages: string[] }) {
   );
 }
 
-function CreateForm({ ownerId }: { ownerId: string }) {
+function CreateForm() {
   const router = useRouter();
   const [width, setWidth] = useState("1920");
   const [height, setHeight] = useState("1080");
@@ -40,7 +40,7 @@ function CreateForm({ ownerId }: { ownerId: string }) {
   const [errors, setErrors] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
 
-  async function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: SubmitEvent) {
     e.preventDefault();
     const w = Number(width);
     const h = Number(height);
@@ -53,7 +53,6 @@ function CreateForm({ ownerId }: { ownerId: string }) {
     setSubmitting(true);
     try {
       const canvas = await createCanvas({
-        owner_id: ownerId,
         width: w,
         height: h,
         is_public: isPublic,
@@ -132,7 +131,7 @@ function JoinForm() {
   const [errors, setErrors] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
 
-  async function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: SubmitEvent) {
     e.preventDefault();
     const normalized = normalizeCode(code);
     if (!CANVAS_CODE_REGEX.test(normalized)) {
@@ -247,7 +246,7 @@ export default function HomeActions() {
 
       {popup === "create" && ownerId && (
         <Modal title="Create canvas" onClose={() => setPopup(null)}>
-          <CreateForm ownerId={ownerId} />
+          <CreateForm />
         </Modal>
       )}
       {popup === "join" && (
