@@ -82,26 +82,26 @@ describe("CanvasController (e2e)", () => {
           createdCode = res.body.code;
         });
     });
+  });
 
-    it("rejects missing required fields", () => {
-      return request(app.getHttpServer())
-        .post("/canvas")
-        .set("Cookie", ownerCookie)
-        .send({})
-        .expect(400);
-    });
+  it("rejects missing required fields", () => {
+    return request(app.getHttpServer())
+      .post("/canvas")
+      .set("Cookie", ownerCookie)
+      .send({})
+      .expect(400);
+  });
 
-    it("rejects without session", () => {
-      return request(app.getHttpServer())
-        .post("/canvas")
-        .send({
-          owner_id: ownerId,
-          width: 800,
-          height: 600,
-          is_public: false,
-        })
-        .expect(401);
-    });
+  it("rejects without session", () => {
+    return request(app.getHttpServer())
+      .post("/canvas")
+      .send({
+        owner_id: ownerId,
+        width: 800,
+        height: 600,
+        is_public: false,
+      })
+      .expect(401);
   });
 
   describe("GET /canvas/me", () => {
@@ -195,21 +195,29 @@ describe("CanvasController (e2e)", () => {
         });
     });
 
-    it("rejects non-owner update with 403", () => {
+    it("rejects other to update owner's settings", () => {
       return request(app.getHttpServer())
         .patch(`/canvas/${createdCode}`)
         .set("Cookie", otherCookie)
-        .send({ requester_id: otherId, width: 100 })
+        .send({ requester_id: ownerId, width: 1280, is_public: false })
         .expect(403);
     });
+  });
 
-    it("rejects unknown code with 404", () => {
-      return request(app.getHttpServer())
-        .patch("/canvas/INVALID")
-        .set("Cookie", ownerCookie)
-        .send({ requester_id: ownerId, width: 100 })
-        .expect(404);
-    });
+  it("rejects non-owner update with 403", () => {
+    return request(app.getHttpServer())
+      .patch(`/canvas/${createdCode}`)
+      .set("Cookie", otherCookie)
+      .send({ requester_id: otherId, width: 100 })
+      .expect(403);
+  });
+
+  it("rejects unknown code with 404", () => {
+    return request(app.getHttpServer())
+      .patch("/canvas/INVALID")
+      .set("Cookie", ownerCookie)
+      .send({ requester_id: ownerId, width: 100 })
+      .expect(404);
   });
 
   describe("DELETE /canvas/:code", () => {

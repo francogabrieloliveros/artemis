@@ -90,6 +90,18 @@ describe("CanvasController (e2e)", () => {
         .send({})
         .expect(400);
     });
+
+    it("rejects without session", () => {
+      return request(app.getHttpServer())
+        .post("/canvas")
+        .send({
+          owner_id: ownerId,
+          width: 800,
+          height: 600,
+          is_public: false,
+        })
+        .expect(401);
+    });
   });
 
   describe("GET /canvas/me", () => {
