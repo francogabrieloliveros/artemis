@@ -12,7 +12,6 @@ import {
 import { CanvasService } from "./canvas.service.js";
 import { type CreateCanvasDto, createCanvasSchema } from "./dto/create.dto.js";
 import { updateCanvasSchema, type UpdateCanvasDto } from "./dto/update.dto.js";
-import { removeCanvasSchema, type RemoveCanvasDto } from "./dto/remove.dto.js";
 import { Canvas } from "./schema/canvas.schema.js";
 import { Authenticate, CurrentUser, Public } from "@nestjs/authentication";
 import { type PublicUser } from "../users/schemas/user.schema.js";
@@ -49,7 +48,7 @@ export class CanvasController {
     @CurrentUser() user: PublicUser,
     @Body({ schema: createCanvasSchema }) body: CreateCanvasDto,
   ): Promise<Canvas> {
-    return await this.canvasService.create(body);
+    return await this.canvasService.create(user.id, body);
   }
 
   @Patch(":code")
@@ -60,7 +59,7 @@ export class CanvasController {
     @Param("code") code: string,
     @Body({ schema: updateCanvasSchema }) body: UpdateCanvasDto,
   ) {
-    return this.canvasService.update({ code, ...body });
+    return this.canvasService.update(user.id, { code, ...body });
   }
 
   @Delete(":code")
@@ -69,8 +68,7 @@ export class CanvasController {
   async deleteCanvas(
     @CurrentUser() user: PublicUser,
     @Param("code") code: string,
-    @Body({ schema: removeCanvasSchema }) body: RemoveCanvasDto,
   ) {
-    return this.canvasService.remove({ code, ...body });
+    return this.canvasService.remove(user.id, code);
   }
 }

@@ -8,7 +8,6 @@ import { CanvasRepository } from "./canvas.repository.js";
 import { type Canvas } from "./schema/canvas.schema.js";
 import { type CreateCanvasDto } from "./dto/create.dto.js";
 import { type UpdateCanvasDto } from "./dto/update.dto.js";
-import { type RemoveCanvasDto } from "./dto/remove.dto.js";
 
 @Injectable()
 export class CanvasService {
@@ -28,12 +27,12 @@ export class CanvasService {
     return code;
   }
 
-  async create(createDto: CreateCanvasDto): Promise<Canvas> {
+  async create(userId: string, createDto: CreateCanvasDto): Promise<Canvas> {
     const code = await this.generateCode();
 
     return await this.canvasRepository.create(
       code,
-      createDto.owner_id,
+      userId,
       createDto.width,
       createDto.height,
       createDto.is_public,
@@ -57,6 +56,7 @@ export class CanvasService {
   }
 
   async update(
+    userId: string,
     updateDto: UpdateCanvasDto & { code: string },
   ): Promise<Canvas | null> {
     const canvas = await this.canvasRepository.findByCode(updateDto.code);
@@ -65,7 +65,7 @@ export class CanvasService {
         `Canvas with code ${updateDto.code} not found`,
       );
 
-    if (canvas.owner_id !== updateDto.requester_id)
+    if (canvas.owner_id !== userId)
       throw new ForbiddenException("Only the canvas owner can update settings");
 
     return this.canvasRepository.update(
@@ -76,18 +76,16 @@ export class CanvasService {
     );
   }
 
-  async remove(removeDto: RemoveCanvasDto & { code: string }): Promise<void> {
-    const canvas = await this.canvasRepository.findByCode(removeDto.code);
+  async remove(userId: string, code: string): Promise<void> {
+    const canvas = await this.canvasRepository.findByCode(code);
     if (!canvas)
-      throw new NotFoundException(
-        `Canvas with code ${removeDto.code} not found`,
-      );
+      throw new NotFoundException(`Canvas with code ${code} not found`);
 
-    if (canvas.owner_id !== removeDto.requester_id)
+    if (canvas.owner_id !== userId)
       throw new ForbiddenException(
         "Only the canvas owner can delete the canvas",
       );
 
-    await this.canvasRepository.remove(removeDto.code);
+    await this.canvasRepository.remove(code);
   }
 }
