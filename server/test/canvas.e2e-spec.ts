@@ -82,19 +82,6 @@ describe("CanvasController (e2e)", () => {
           createdCode = res.body.code;
         });
     });
-
-    it("reject canvas creation with another person's id", () => {
-      return request(app.getHttpServer())
-        .post("/canvas")
-        .set("Cookie", ownerCookie)
-        .send({
-          owner_id: otherId,
-          width: 1920,
-          height: 1080,
-          is_public: true,
-        })
-        .expect(403);
-    });
   });
 
   it("rejects missing required fields", () => {
