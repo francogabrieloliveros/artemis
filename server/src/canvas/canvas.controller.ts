@@ -44,7 +44,9 @@ export class CanvasController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
+  @Authenticate()
   async createCanvas(
+    @CurrentUser() user: PublicUser,
     @Body({ schema: createCanvasSchema }) body: CreateCanvasDto,
   ): Promise<Canvas> {
     return await this.canvasService.create(body);
@@ -54,6 +56,7 @@ export class CanvasController {
   @HttpCode(HttpStatus.OK)
   @Authenticate()
   async editCanvas(
+    @CurrentUser() user: PublicUser,
     @Param("code") code: string,
     @Body({ schema: updateCanvasSchema }) body: UpdateCanvasDto,
   ) {
@@ -64,6 +67,7 @@ export class CanvasController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @Authenticate()
   async deleteCanvas(
+    @CurrentUser() user: PublicUser,
     @Param("code") code: string,
     @Body({ schema: removeCanvasSchema }) body: RemoveCanvasDto,
   ) {
