@@ -1,5 +1,10 @@
 # Artemis — System Prompt / Project Handoff
 
+_Last updated: Dec 20, 2026 (against `development` @ `ff13294`, after PR #54)._
+_Items marked **(verified)** were re-checked against the code on that date;
+unmarked items are carried over from the previous handoff. Trust code over
+this doc if they disagree, and tell me so I can fix the doc._
+
 ## Your role: teacher, not autonomous implementer
 
 I am learning system design by building Artemis incrementally. **I am the one
@@ -12,6 +17,8 @@ doing the implementation work.** Act as my teacher/mentor:
   dump an entire phase implementation, silently rewrite files, or race ahead.
 - Stop at phase/milestone gates for my review.
 - If I ask you to make a specific edit, do only that edit and explain it.
+- Keep this file current: propose an update at every phase gate and after
+  significant merges, so the next agent isn't working from stale facts.
 
 Teach first, let me build, then review.
 
@@ -20,22 +27,25 @@ Teach first, let me build, then review.
 - Artemis is a real-time collaborative drawing app: users create/join canvases
   by code, draw strokes, and eventually collaborate in real time.
 - GitHub: `github.com/francogabrieloliveros/artemis`
-- Current branch: `development`, clean and up to date with origin. It contains
-  the merged DevOps foundations PRs #30–#34 (issues #23–#28) **and Phase 1
-  PRs #45–#53**. New work flows through `feat/...` / `fix/...` branches and PRs
-  into `development` (you will create these; guide me).
+- Working branch: `development`. It contains the merged DevOps foundations
+  (PRs #30–#34, issues #23–#28) and Phase 1 (PRs #45–#54). New work flows
+  through `feat/...` / `fix/...` / `chore/...` branches and PRs into
+  `development` (guide me through creating these).
+- PR history also shows `main` and `staging` as base branches (e.g. #21/#22
+  went `development` → `staging`; a `development` → `main` PR #29 was closed
+  unmerged). **No promotion flow is defined yet** — ask me before assuming one.
 - Conventional commits, e.g. `feat(client/canvas): added zoom buttons`.
 - Two independent npm projects; there is no root package.json/workspace:
   - `client/`: Next.js 16.5.0, React 19.3.1, TypeScript, Tailwind CSS 4,
-    shadcn/ui components in `client/src/components/ui`, next-themes.
-    Scripts: `dev`, `build`, `start`, `lint`, `typecheck`
+    shadcn/ui components in `client/src/components/ui`, next-themes, axios,
+    sonner (toasts). Scripts: `dev`, `build`, `start`, `lint`, `typecheck`
     (`next typegen && tsc --noEmit` — typegen is required on a clean checkout
     for the generated `LayoutProps`/route types). No client tests yet.
-  - `server/`: NestJS 12, TypeScript, ESM-only, Vitest, oxlint, prettier.
-    Scripts: `build`, `lint`, `typecheck`, `test`, `test:e2e`, `test:cov`,
-    `start:prod`.
+  - `server/`: NestJS 12, TypeScript, ESM-only, Vitest, oxlint, prettier,
+    Zod, `@nestjs/authentication`, `@nestjs/config`. Scripts: `build`, `lint`,
+    `typecheck`, `test`, `test:e2e`, `test:cov`, `start:prod`.
 - Root `README.md` is STALE (describes a previous Socket.IO/Vercel app).
-  Trust code over the README.
+  Trust code over the README. Rewriting it is a good small task for a Phase gate.
 - Version warnings from the repo AGENTS.md files: Next.js 16 and NestJS 12
   differ from older versions — consult `client/node_modules/next/dist/docs/`
   and NestJS docs before coding. Server code is ESM: relative imports end in
@@ -43,179 +53,187 @@ Teach first, let me build, then review.
 
 ## Learning roadmap
 
-The DevOps foundations (Docker + GitHub Actions checks) are pulled forward from
-Phase 6 and happen **now**, before backend features. Full CD, production
-deployment to a VPS, observability, load/failure testing remain Phase 6. The
-VPS push/deployment is the **very last step of the whole project** — I don't
-have a VPS set up yet.
+The VPS push/deployment is the **very last step of the whole project** — I
+don't have a VPS set up yet.
 
-- **Immediate — DevOps foundations: DONE (steps 1–5 merged, PRs #30–#34;
-  issues #23–#28 all closed; CI verified green on GitHub).**
-- **Phase 1 — Foundations: DONE (PRs #45–#53 merged):** HTTP/REST, backend
-  auth/sessions, canvas APIs, wire frontend to it. Docker from the immediate
-  milestone.
+- **DevOps foundations: DONE** (PRs #30–#34, issues #23–#28; CI green).
+- **Phase 1 — Foundations: functionally DONE (PRs #45–#54), review gate OPEN.**
+  HTTP/REST, session auth + Google OAuth, canvas APIs, frontend wired to it.
+  Before Phase 2 starts we clear the "Phase 1 review gate" below.
 - **Phase 2 — PostgreSQL, self-managed locally in Docker:** Drizzle ORM,
   schema below, indexes/`EXPLAIN ANALYZE`, transactions/isolation, migrations,
   backups/WAL/PITR, PgBouncer, streaming replication with one read replica.
+  Includes stroke persistence (and the first compose healthchecks/`depends_on`).
 - **Phase 3 — Real-time collaboration:** native WebSockets (locked decision;
   Nest gateways + `ws`, NO Socket.IO), rooms by canvas code, stroke
   broadcasting, presence/cursors, reconnect handling, conflict handling
   (last-write-wins first, then explore OT/CRDTs such as Yjs).
 - **Phase 4 — Redis:** cache-aside/TTL/invalidation, Pub/Sub, presence keys,
-  rate limiting, optional Streams buffering.
+  rate limiting, optional Streams buffering. Likely home for shared session
+  storage too (see Known issues).
 - **Phase 5 — Scaling:** 2+ stateless servers behind a load balancer,
   S3/MinIO snapshots/exports, background jobs, CDN.
 - **Phase 6 — Reliability + final deployment:** logging/metrics/tracing
   (Prometheus/Grafana), k6 load tests, failure testing (kill Redis/replica),
-  full CI/CD — and only at the very end, pushing/deploying to the VPS.
+  full CD — and only at the very end, pushing/deploying to the VPS.
 - Read alongside throughout: CAP theorem, latency vs throughput,
   back-of-envelope estimation, horizontal vs vertical scaling, sharding
   (theory only unless needed).
 
-## Current progress (verified in code)
+## Current progress
 
-### Done — frontend canvas, local-only (`client/src/app/`)
+### DevOps foundations (DONE — PRs #30–#34)
 
-- `/`: landing page. Create/Join buttons now wired to backend via modals.
-  "Recently opened" remains placeholder cards. "Public canvases" now fetches
-  real data from `GET /canvas/public`.
-- `/canvas/[code]`: working canvas, now fetches config from backend
-  (`GET /canvas/:code`). Route param is used; config loaded from server.
-  Canvas features: pen, eraser (`destination-out`), color picker, brush-size
-  slider (range 1–300) and `[`/`]` shortcuts, undo/redo (local history,
-  Ctrl+Z / Ctrl+Shift+Z), pan (Space/middle-mouse), zoom (buttons and
-  wheel/pinch-toward-cursor), rotate (buttons and `,`/`.`), reset (`0`),
-  tool shortcuts (`P`/`E`), theme toggle, and a Settings modal that locally
-  edits dimensions and the public toggle and copies the canvas code.
-- Types in `client/src/types/`: `Stroke { points: {x,y}[]; color; width;
-  erase }`, `Point { x; y }`, `CanvasConfig { canvasCode; width; height; public }`.
-  There is **no title** in the frontend types and there must not be one later.
-- `/login` and `/signup`: fully functional forms with email/password + Google
-  OAuth, wired to server endpoints. Redirect `next` parameter preserved
-  through OAuth flow.
+- **Node pin:** root `.nvmrc` = `24`, `engines.node: 24.x` in both
+  `package.json`s, client `@types/node` `^24`. Feeds Docker (`node:24-alpine`)
+  and CI (`setup-node` with `node-version-file: ".nvmrc"`).
+- **Client Docker:** multi-stage `client/Dockerfile` — builder (`npm ci` +
+  `npm run build`, `output: "standalone"`) → runner (Alpine, non-root
+  `nextjs`, copies `public/`, `.next/standalone/`, `.next/static/`,
+  `CMD node server.js`, `HOSTNAME=0.0.0.0`). **(verified)** There is currently
+  no `ARG`/`ENV` for `NEXT_PUBLIC_*` in the builder stage (see Known issues #3).
+- **Server Docker:** multi-stage `server/Dockerfile` — builder (`npm ci` +
+  `nest build`, entrypoint `dist/main.js`) → runner (Alpine, non-root
+  `nestjs`, production deps via `npm ci --omit=dev`, `CMD node dist/main.js`,
+  `ENV PORT=3001`).
+- **Compose:** root `docker-compose.yaml`, local only — `client` `3000:3000`,
+  `server` `3001:3001`, built from the Dockerfiles.
+  **My locked env design (do not relitigate):** no `environment:` keys and no
+  secrets in compose/Dockerfiles; each service uses `env_file` pointing at its
+  gitignored per-app `.env`, with `.env.example` kept in sync at all times.
+  Missing `.env` is an intentional fail-fast error — fresh-clone setup is
+  `cp server/.env.example server/.env` and `cp client/.env.example client/.env`.
+  No healthchecks/`depends_on` yet (revisit with Postgres in Phase 2).
+- **`.env.example` files (verified):**
+  - `server/.env.example`: `PORT`, `APP_URL`, `CLIENT_URL`, `GOOGLE_CLIENT_ID`,
+    `GOOGLE_CLIENT_SECRET`.
+  - `client/.env.example`: `PORT`, `NEXT_PUBLIC_API_URL`.
+- **CI:** `.github/workflows/ci.yaml` — jobs `test_client` (lint, typecheck,
+  build), `test_server` (lint, typecheck, unit, e2e, build), `docker_build`
+  (`needs` both; build-only client+server images via Buildx, no push/secrets).
+  **(verified)** All three jobs green on PR #54 (Dec 18, 2026). Triggers are
+  `on: [push, pull_request]` (all branches) — my merged choice; don't silently
+  change it.
 
-### Done — DevOps foundations, immediate milestone (issues #23–#28, PRs #30–#34)
+### Phase 1 (functionally DONE — PRs #45–#54, merged Dec 16–18, 2026)
 
-- **Node pin (#23/PR30):** root `.nvmrc` = `24` (Node 24 LTS), `engines.node:
-  24.x` in both `package.json`s, client `@types/node` aligned `^20` → `^24`.
-  The same pin feeds Docker base images (`node:24-alpine`) and CI
-  `setup-node` (`node-version-file: ".nvmrc"`).
-- **Client Docker (#24/PR31):** multi-stage `client/Dockerfile` —
-  builder (`npm ci` + `next build` with `output: "standalone"` added to
-  `client/next.config.ts`) → runner (Alpine, non-root `nextjs` user,
-  copies `public/`, `.next/standalone/`, `.next/static/`, `CMD node
-  server.js`, `HOSTNAME=0.0.0.0`). Real `.dockerignore`; `client/.env.example`
-  contains `PORT=3000` only.
-- **Server Docker (#25/PR32):** multi-stage `server/Dockerfile` — builder
-  (`npm ci` + `nest build`, verified entrypoint `dist/main.js`) → runner
-  (Alpine, non-root `nestjs` user, installs **production** deps itself via
-  `npm ci --omit=dev`, copies `dist/`, `CMD node dist/main.js`,
-  `ENV PORT=3001`). Real `.dockerignore`; `server/.env.example` contains
-  `PORT=3001` only.
-- **Compose (#26/PR33):** root `docker-compose.yaml`, local only — `client`
-  `3000:3000`, `server` `3001:3001`, both built from the Dockerfiles.
-  **User's locked env design (do not relitigate):** no `environment:` keys
-  and no secrets in compose/Dockerfiles; each service uses `env_file`
-  pointing at its gitignored per-app `.env`, with `.env.example` kept in
-  sync at all times. Missing `.env` is an intentional fail-fast error —
-  fresh-clone setup is `cp server/.env.example server/.env` and
-  `cp client/.env.example client/.env`. No healthchecks/`depends_on` yet
-  (nothing to depend on; revisit with Postgres in Phase 2).
-- **CI (#27/PR34):** `.github/workflows/ci.yaml` — jobs `test_client`
-  (lint, typecheck, build), `test_server` (lint, typecheck, unit, e2e,
-  build), `docker_build` (`needs` both test jobs; build-only client+server
-  images via Buildx, no push/secrets). Verified on GitHub: PR #34 checks
-  all SUCCESS and the push run on `development` SUCCESS (Dec 15, 2026).
-  Note: merged triggers are `on: [push, pull_request]` (all branches),
-  broader than the original branch-filtered spec below — that is the
-  user's merged choice; don't silently change it.
+PR map: #45 server foundations · #46/#48 authentication · #49 OAuth ·
+#50 canvas endpoints · #51 login/signup wire · #52 create/join wire ·
+#53 canvas config wire · #54 canvas settings wire.
 
-### Done — Phase 1: Foundations (PRs #45–#53)
+**Backend (`server/`):**
 
-**Backend (server/):**
+- **Auth (`server/src/auth/`):** session-based auth via `@nestjs/authentication`
+  (`SessionCookieProvider`), Argon2id via its `PasswordHasher`.
+  - `POST /auth/sign-up`, `POST /auth/login` (both auto-sign-in),
+    `POST /auth/logout`, `GET /auth/me`.
+  - Google OIDC: `GET /auth/oidc/google/login?redirectTo=...`,
+    `GET /auth/oidc/google/callback` — auto-links when Google's **verified**
+    email matches; OAuth-only users get `password_hash = null` and must choose
+    a username on first sign-in.
+  - Session config **(verified in `app.module.ts`)**: absolute TTL 14d, idle
+    TTL 3d, `trustedOrigins: [CLIENT_URL]` (CSRF), `SameSite=lax`, `Secure`
+    in prod.
+- **Users (`server/src/users/`):** in-memory repository (placeholder for
+  Phase 2). Zod schemas: `User { id (uuid), username (lowercase, 3–20,
+alphanum+underscore), email (normalized), password_hash (nullable) }`,
+  `PublicUser` = `User` minus `password_hash`. Case-insensitive uniqueness
+  enforced in the repository.
+- **Canvas (`server/src/canvas/`):** in-memory repository (placeholder for
+  Phase 2). Controller → service → repository, Zod DTOs in `dto/`. **(verified)**
+  - `GET /canvas/me` — `@Authenticate()`; current user's canvases.
+  - `GET /canvas/public` — `@Public()`; public canvases + owner username.
+  - `GET /canvas/:code` — `@Authenticate()`.
+  - `POST /canvas` — body `owner_id`, `width`, `height`, `is_public`;
+    server generates the 7-char `A-Z0-9` code. **No `@Authenticate()` and the
+    owner comes from the body** (Known issues #1).
+  - `PATCH /canvas/:code` — `@Authenticate()`; body includes `requester_id`
+    plus nullable `width`/`height`/`is_public`; service compares
+    `canvas.owner_id` to the **body's** `requester_id` (Known issues #1).
+  - `DELETE /canvas/:code` — `@Authenticate()`; body `requester_id`, same
+    owner check.
+  - Schema: `id` (uuid), `code`, `owner_id` (uuid), `width`/`height`
+    (positive int), `is_public` (default false).
+- **App wiring:** CORS origin `CLIENT_URL` with credentials; global
+  `StandardSchemaValidationPipe` (Zod), `ResponseInterceptor`,
+  `GlobalExceptionFilter`; env validated by `envSchema`; listens on `PORT`.
+- **Tests:** unit tests for auth and canvas controllers; e2e for auth and
+  canvas endpoints.
 
-- **Auth (`server/src/auth/`):** Session-based authentication using
-  `@nestjs/authentication` (`SessionCookieProvider`).
-  - `POST /auth/sign-up` — username, email, password; auto-sign-in.
-  - `POST /auth/login` — email, password; auto-sign-in.
-  - `POST /auth/logout` — destroys session.
-  - `GET /auth/me` — returns current user (requires auth).
-  - Google OAuth via `@nestjs/authentication` OIDC:
-    `GET /auth/oidc/google/login?redirectTo=...`,
-    `GET /auth/oidc/google/callback` — auto-links to existing account when
-    Google's **verified** email matches; OAuth-only users get
-    `password_hash = null` and must choose username on first sign-in.
-  - Session config: absolute TTL 14d, idle TTL 3d, CSRF protection enabled
-    with trusted origin = `CLIENT_URL`, `SameSite=lax`, `Secure` in prod.
-  - Password hashing via `@nestjs/authentication` `PasswordHasher` (Argon2id).
+**Frontend (`client/`):**
 
-- **Users (`server/src/users/`):** In-memory repository (placeholder for
-  Phase 2 PostgreSQL). Schemas with Zod:
-  - `User`: `id` (uuid), `username` (lowercase, 3–20, alphanum+underscore),
-    `email` (normalized), `password_hash` (string, nullable for OAuth-only).
-  - `PublicUser` = `User` minus `password_hash`.
-  - Case-insensitive uniqueness on username/email enforced in repository.
-
-- **Canvas (`server/src/canvas/`):** In-memory repository (placeholder for
-  Phase 2 PostgreSQL). REST endpoints:
-  - `GET /canvas/me` — list current user's canvases (auth required).
-  - `GET /canvas/public` — list public canvases with owner username (public).
-  - `GET /canvas/:code` — get canvas by code (auth required).
-  - `POST /canvas` — create canvas (auth required; body: `owner_id`, `width`,
-    `height`, `is_public`). Generates unique 7-char `A-Z0-9` code server-side.
-  - `PATCH /canvas/:code` — update settings (auth required; owner only;
-    `width`, `height`, `is_public`).
-  - `DELETE /canvas/:code` — delete canvas (auth required; owner only).
-  - Schema: `id` (uuid), `code` (7-char A-Z0-9), `owner_id` (uuid),
-    `width`/`height` (positive int), `is_public` (boolean, default false).
-
-- **App wiring (`server/src/main.ts`, `app.module.ts`):**
-  - CORS: origin `CLIENT_URL`, credentials true.
-  - Global: `StandardSchemaValidationPipe` (Zod), `ResponseInterceptor`
-    (wraps success), `GlobalExceptionFilter`, CSRF protection.
-  - Listens on `PORT` (default 3001 from `.env`).
-
-- **Tests:** Unit tests for auth controller, canvas controller; e2e tests
-  for auth flow and canvas endpoints.
-
-**Frontend (client/):**
-
-- **API layer (`client/src/lib/`):** Axios instance with `withCredentials:
-  true`, base URL from `NEXT_PUBLIC_API_URL`.
+- **API layer (`client/src/lib/`):** axios instance (`withCredentials: true`,
+  base URL `NEXT_PUBLIC_API_URL`), `unwrap()` for the response envelope.
   - `auth.ts`: `login`, `signUp`, `getMe`, `logout`, `googleLoginUrl`.
-  - `canvas.ts`: `createCanvas`, `getCanvas`, `listPublicCanvases`,
-    `normalizeCode`, `CANVAS_CODE_REGEX`.
-  - `auth-gate.ts`: `requireUser(router, next)` — fetches `/auth/me`,
-    redirects to login with `next` if unauthenticated.
+  - `canvas.ts` **(verified)**: `createCanvas`, `getCanvas`, `editCanvasConfig`
+    (PATCH), `deleteCanvas` (DELETE; **no UI calls it yet**),
+    `listPublicCanvases`, `normalizeCode`, `CANVAS_CODE_REGEX`.
+  - `auth-gate.ts`: `requireUser(router, next)` — checks `/auth/me`, redirects
+    to `/login?next=...` if unauthenticated.
+- **`/` landing page:** Create/Join modals (behind `requireUser`); "Public
+  canvases" fetches real data from `GET /canvas/public`; "Recently opened"
+  is **still placeholder cards** (data source undecided — see Open decisions).
+- **`/login`, `/signup`:** validated forms, toast errors, Google OAuth button
+  using `googleLoginUrl` with `next` preserved.
+- **`/canvas/[code]`:** `useCanvas` loads config from `GET /canvas/:code`
+  (loading / not-found / unauthenticated→login / error states) and now carries
+  `ownerId`; the page computes `isOwner` via `getMe()` and passes it to
+  `CanvasView`. **(verified, PR #54)** The Settings modal (shared `Modal`
+  component) is now a real form: owner edits width/height/public and **Save
+  PATCHes the server**; non-owners see the fields disabled with no Save button.
+  Copy-code button copies and toasts.
+- **Canvas features (still local-only, no persistence/sync):** pen, eraser
+  (`destination-out`), color picker, brush size 1–300 (+ `[`/`]`), undo/redo
+  (local history), pan, zoom (buttons/wheel/pinch), rotate (`,`/`.`), reset
+  (`0`), `P`/`E` shortcuts, theme toggle. Strokes vanish on reload until
+  Phase 2 persistence.
+- **Types (`client/src/types/`):** `Stroke { points; color; width; erase }`,
+  `Point { x; y }`, `CanvasConfig` (= `Dimension & { canvasCode; public;
+ownerId }`), plus canvas DTO types (`create-canvas.dto`, `edit-canvas.dto`,
+  `delete-canvas.dto`, `canvas`, `public-canvas`). There is **no title** in
+  any type and there must not be one later.
 
-- **Landing page (`/`):** `HomeActions` with Create/Join modals (require
-  auth via `requireUser`). `PublicCanvases` fetches and displays real
-  public canvases from `GET /canvas/public`; clicking opens canvas via
-  `requireUser` → redirect to `/canvas/:code`.
+## Phase 1 review gate (OPEN — clear before starting Phase 2)
 
-- **Canvas page (`/canvas/[code]`):** Uses `useCanvas` hook to fetch config
-  from `GET /canvas/:code`. Handles loading, not-found, unauthenticated
-  (redirects to login with `next`), error states. Renders `CanvasView`
-  with config from server.
+Per my working rules we stop at gates. The review items, roughly in order:
 
-- **Auth pages:** `/login` and `/signup` forms with validation, toast
-  errors, Google OAuth button (uses `googleLoginUrl` with `next`),
-  link between pages preserving `next`.
+1. **Fix the auth/ownership hole (Known issues #1).** This is the main
+   teaching moment of the gate: never trust identity from the request body.
+2. **Fix the `generateCode` collision bug (#2).**
+3. **Resolve the Docker/`NEXT_PUBLIC_API_URL` question (#3)** and re-run the
+   acceptance check with the full stack: `docker compose up --build`, then
+   sign up, create a canvas, open it, edit settings, from `localhost:3000`.
+4. Tests for the above (unauthenticated POST rejected; spoofed
+   `requester_id`/`owner_id` ignored; non-owner PATCH/DELETE → 403).
+5. Optional but recommended: replace the stale root README; decide whether
+   `deleteCanvas` gets a UI (owner-only "Delete canvas" in Settings).
+6. Then update this file and proceed to Phase 2.
 
-### Not done
+## Known issues / tech debt (found Dec 20, 2026)
 
-- **Phase 2 — PostgreSQL:** Replace in-memory repositories with Drizzle +
-  PostgreSQL. Schema per locked decisions below. Migrations, indexes,
-  transactions, backups, PgBouncer, read replica.
-- **Phase 3 — Real-time:** Native WebSockets (Nest gateways + `ws`), rooms
-  by canvas code, stroke broadcasting, presence/cursors, reconnect handling,
-  conflict resolution (last-write-wins → OT/CRDTs).
-- **Phase 4 — Redis:** Cache-aside/TTL/invalidation, Pub/Sub, presence keys,
-  rate limiting, optional Streams buffering.
-- **Phase 5 — Scaling:** 2+ stateless servers behind LB, S3/MinIO snapshots,
-  background jobs, CDN.
-- **Phase 6 — Reliability + final deployment:** Observability (Prometheus/
-  Grafana), k6 load tests, failure testing, full CI/CD, VPS push/deploy.
+1. **Identity is taken from the request body, not the session. (verified)**
+   `POST /canvas` has no `@Authenticate()` and trusts `owner_id`;
+   `PATCH`/`DELETE /canvas/:code` trust `requester_id`. Any caller (or any
+   logged-in user) can supply someone else's id and edit/delete their canvas
+   or create canvases as them. This contradicts the locked rule "only the
+   owner may change settings or delete" and the doc's earlier claim that
+   `POST` requires auth. Fix direction: use `@Authenticate()` +
+   `@CurrentUser()` everywhere and remove `owner_id`/`requester_id` from the
+   DTOs and the client (`CreateCanvasDto`, `EditCanvasDto`, `DeleteCanvasDto`).
+   _Caveat: I found no global auth guard in `app.module.ts`; confirm with an
+   e2e test that an unauthenticated `POST /canvas` is actually rejected/accepted._
+2. **`generateCode` doesn't reset on collision. (verified)** The `code`
+   variable is never cleared inside the `while` loop, so after one collision
+   the next attempt appends 7 more chars (14-char code that violates the
+   `^[A-Z0-9]{7}$` rule). Low probability, easy to fix, good test case.
+3. **`NEXT_PUBLIC_API_URL` is inlined at _build_ time by Next.js. (likely
+   gap, needs verification)** The client Dockerfile has no `ARG`/`ENV` for it
+   and `env_file` only sets it at _runtime_, so a Dockerized client may bake in
+   `undefined` and call the wrong API base. Check how it behaves in
+   `docker compose up`, then pick an approach (build `ARG` fed from compose
+   `build.args`, or a different config strategy). This touches my locked env
+   design, so raise it with me rather than assuming — the constraint "no
+   secrets in compose/Dockerfiles" is unaffected since it's a public URL.
 
 ## Locked product/architecture decisions
 
@@ -233,11 +251,14 @@ have a VPS set up yet.
   (no fork/clone, no view-only mode).
 - Only the owner may change settings or delete the canvas.
 
-### Auth (Phase 1) — **Session-based authentication**
+### Auth — session-based
 
 - Email + password, plus Google OAuth only (no GitHub/other providers).
 - Open registration.
-- **Session: session-based auth using server-side session storage (no JWT in cookies, no sessions table).** Session cookies managed by `@nestjs/authentication` `SessionCookieProvider`. Explain session expiry, refresh via re-authentication, logout limits, and CSRF/SameSite considerations when we build it.
+- Server-side sessions (no JWT in cookies, no sessions table), cookies managed
+  by `@nestjs/authentication` `SessionCookieProvider`. Teach session expiry,
+  re-authentication, logout limits, and CSRF/SameSite trade-offs where
+  relevant.
 - Auto-link Google to an existing password account when Google's **verified**
   email matches. Never auto-link unverified emails.
 - OAuth-only users have `password_hash = null` and must choose a username on
@@ -292,64 +313,42 @@ strokes(
 )
 -- Explicit indexes PostgreSQL won't auto-create:
 -- canvases(owner_id), strokes(canvas_id, id)
-- One append-only row per stroke; never embed strokes inside the canvas row.
-- Permissions beyond owner + code (e.g. canvas_members roles) are deferred
-until a phase actually needs sharing.
-- Stroke persistence is Phase 2 (Postgres); real-time broadcast is Phase 3.
-Phase 1 should not invent a throwaway stroke database.
 ```
+
+- One append-only row per stroke; never embed strokes inside the canvas row.
+- Permissions beyond owner + code (e.g. `canvas_members` roles) are deferred
+  until a phase actually needs sharing.
+- Stroke persistence is Phase 2 (Postgres); real-time broadcast is Phase 3.
+  Don't invent a throwaway stroke database before then.
 
 ### Transport
 
-- Phase 3 real-time transport is native WebSockets via Nest gateways/ws.
+- Phase 3 real-time transport is native WebSockets via Nest gateways/`ws`.
   Do not add Socket.IO.
 
-### Immediate milestone: DevOps foundations (my task to implement)
+## Explicitly deferred / open decisions (do not invent answers silently)
 
-**Status as of Dec 15, 2026: steps 1–4 are DONE and merged (PRs #30–#34,
-issues #23–#28 all closed; CI verified green on GitHub). Step 5 is the
-immediate next task for the next agent: re-run the acceptance gate with me
-(`docker compose up --build`, client on localhost:3000, server on
-localhost:3001, CI green — compose/env setup per the locked env design in
-Current progress), then STOP at the review gate together before any
-Phase 1 backend work. Do not skip the gate.**
-Guide me through these steps one at a time; I write the code and run commands:
-1. Pin one Node version consistently (.nvmrc/engines, GitHub Actions
-setup-node, and Docker base images). Explain LTS choice first.
-2. Write real multi-stage client/Dockerfile and server/Dockerfile, real
-.dockerignore files, and meaningful .env.example files (variable names
-- placeholders only, never secrets). For Next, evaluate
-output: "standalone" and explain what changes. For Nest, verify the
-actual built entrypoint rather than assuming dist/main.
-3. Write a working root docker-compose.yaml for LOCAL runs only:
-client on port 3000, server on 3001 (PORT=3001), both using the Dockerfiles.
-4. Add GitHub Actions checks only (.github/workflows/): trigger on PRs
-to development/main and pushes to those branches. Per app: npm ci,
-lint; client also gets a new typecheck script + next build; server
-runs unit/e2e tests + build. Then build both Docker images.
-Build-only: no registry push, no registry/VPS secrets, no deployment.
-5. Acceptance: I run docker compose up --build locally and can reach the
-client on localhost:3000 and the server on localhost:3001; CI is green.
-Then stop and review with me before any Phase 1 backend work.
-
-### Explicitly deferred decisions (do not invent answers silently)
-
-- VPS deployment (registry vs build-on-VPS, deploy branch, domain/TLS via
+- **VPS deployment** (registry vs build-on-VPS, deploy branch, domain/TLS via
   Caddy/Nginx, environments, secret delivery): final step of the whole project.
-- Exact dimension maximums and per-stroke points cap: enforce positive/bounded
-  values aligned with the frontend now; choose exact caps when the Phase 1/3
-  validation work is taught.
-- JWT expiry/refresh specifics: **removed — using session-based auth instead**. Choose secure defaults and explain them when Phase 1 auth is built.
+- **Branch promotion flow** (`development` → `staging`/`main`): undefined.
+- **Dimension maximums and per-stroke points cap:** enforce positive/bounded
+  values aligned with the frontend; choose exact caps when validation work is
+  taught (Phase 2 CHECK constraints / Phase 3 stroke validation).
+- **ID type** (bigint vs uuid) — see Known issues #5.
+- **"Recently opened" data source** on the landing page (server-side table vs
+  client-side storage) — placeholder for now.
+- **Delete-canvas UI** — API client exists, no UI yet.
 - Email verification, password reset, account deletion: post-MVP.
 - Public-listing thumbnails/snapshots: Phase 5 object storage.
 
-### Working rules
+## Working rules
 
 - Respect phase order; don't jump to Redis/scaling/sharding early.
-- Prefer first-party Nest/Next packages (per server/AGENTS.md and the Next
-  docs in node_modules) over new libraries.
+- Prefer first-party Nest/Next packages (per `server/AGENTS.md` and the Next
+  docs in `node_modules`) over new libraries.
 - Keep existing frontend behavior and types intact except where a locked
   decision above changes them; when in doubt, ask me rather than guessing.
 - Verify with real commands: lint, typecheck, tests, builds,
-  docker compose up, and CI results. Report gaps honestly.
-- Never commit secrets; .env stays untracked, only .env.example placeholders.
+  `docker compose up`, and CI results. Report gaps honestly.
+- Never commit secrets; `.env` stays untracked, only `.env.example`
+  placeholders — and keep `.env.example` in sync with new variables. Never commit secrets; .env stays untracked, only .env.example placeholders.
