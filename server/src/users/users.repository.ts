@@ -29,7 +29,7 @@ export class UsersRepository {
     const [user] = await this.db
       .select()
       .from(users)
-      .where(eq(sql`lower${users.email}`, email.toLowerCase()));
+      .where(eq(sql`lower(${users.email})`, email.toLowerCase()));
     return user;
   }
 
@@ -37,7 +37,7 @@ export class UsersRepository {
     const [user] = await this.db
       .select()
       .from(users)
-      .where(eq(sql`lower${users.username}`, username.toLowerCase()));
+      .where(eq(sql`lower(${users.username})`, username.toLowerCase()));
     return user;
   }
 
