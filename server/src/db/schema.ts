@@ -47,6 +47,21 @@ export const canvases = pgTable(
   ],
 );
 
+export const sessions = pgTable("sessions", {
+  id: text("id").notNull().primaryKey(),
+  user_id: uuid("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  created_at: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  expires_at: timestamp("expires_at", { withTimezone: true }).notNull(),
+  last_active_at: timestamp("last_active_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  metadata: jsonb("metadata"),
+});
+
 export type Point = {
   x: number;
   y: number;
@@ -88,3 +103,5 @@ export type DbCanvas = typeof canvases.$inferSelect;
 export type NewDbCanvas = typeof canvases.$inferInsert;
 export type DbStroke = typeof strokes.$inferSelect;
 export type NewDbStroke = typeof strokes.$inferInsert;
+export type DbSession = typeof sessions.$inferSelect;
+export type NewDbSession = typeof sessions.$inferInsert;
