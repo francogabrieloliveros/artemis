@@ -7,6 +7,7 @@ import { AuthModule } from "./auth/auth.module.js";
 import { UsersModule } from "./users/users.module.js";
 import { CanvasModule } from "./canvas/canvas.module.js";
 import { AuthenticationModule, google } from "@nestjs/authentication";
+import { DbModule } from "./db/db.module.js";
 
 @Module({
   imports: [
@@ -34,6 +35,7 @@ import { AuthenticationModule, google } from "@nestjs/authentication";
     AuthModule,
     UsersModule,
     CanvasModule,
+    DbModule,
   ],
   controllers: [AppController],
   providers: [AppService],
