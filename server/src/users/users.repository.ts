@@ -1,23 +1,14 @@
 import { Injectable } from "@nestjs/common";
 import type { User, PublicUser } from "./schemas/user.schema.js";
+import { InjectDrizzle } from "@nestjs/drizzle";
+import { type Database } from "../db/database.js";
+import { eq, sql } from "drizzle-orm";
+import { DbUser, users } from "../db/schema.js";
 
 @Injectable()
 export class UsersRepository {
-  // This is a placeholder
-  private readonly users: User[] = [
-    {
-      id: "550e8400-e29b-41d4-a716-446655440001",
-      username: "coco",
-      email: "coco@gmail.com",
-      password_hash: "helloWorld123",
-    },
-    {
-      id: "550e8400-e29b-41d4-a716-446655440002",
-      username: "ococ",
-      email: "ococ@gmail.com",
-      password_hash: "helloWorld321",
-    },
-  ];
+  constructor(@InjectDrizzle() private readonly db: Database) {}
+
   private readonly identities = new Map<string, string>();
 
   async findByIdentity(
@@ -37,34 +28,38 @@ export class UsersRepository {
     return (await this.findById(id)) ?? null;
   }
 
-  async findByEmail(email: string): Promise<User | undefined> {
-    return this.users.find(
-      (user) => user.email.toLowerCase() === email.toLowerCase(),
-    );
+  async findByEmail(email: string): Promise<DbUser | undefined> {
+    const [user] = await this.db
+      .select()
+      .from(users)
+      .where(eq(users.email, email));
+    return user;
   }
 
-  async findByUsername(username: string): Promise<User | undefined> {
-    return this.users.find(
-      (user) => user.username.toLowerCase() === username.toLowerCase(),
-    );
+  async findByUsername(username: string): Promise<DbUser | undefined> {
+    const [user] = await this.db
+      .select()
+      .from(users)
+      .where(eq(sql`lower${users.username}`, username.toLowerCase()));
+    return user;
   }
 
-  async findById(id: string): Promise<User | undefined> {
-    return this.users.find((user) => user.id === id);
+  async findById(id: string): Promise<DbUser | undefined> {
+    const [user] = await this.db.select().from(users).where(eq(users.id, id));
+    return user;
   }
 
   async create(
     data: Omit<User, "id" | "password_hash"> & {
       password_hash?: string | null;
     },
-  ): Promise<User> {
+  ): Promise<DbUser> {
     const newUser: User = {
       id: crypto.randomUUID(),
       ...data,
       password_hash: data.password_hash ?? "",
     };
-
-    this.users.push(newUser);
-    return newUser;
+    const [user] = await this.db.insert(users).values(newUser).returning();
+    return user;
   }
 }
