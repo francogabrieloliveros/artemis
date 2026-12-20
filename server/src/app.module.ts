@@ -17,7 +17,6 @@ import { relations } from "./db/relations.js";
     AuthenticationModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
-        allowInMemoryStorage: true,
         session: {
           absoluteTtl: "14d",
           idleTtl: "3d",

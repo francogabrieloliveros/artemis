@@ -59,7 +59,23 @@ export const sessions = pgTable("sessions", {
   last_active_at: timestamp("last_active_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
-  metadata: jsonb("metadata"),
+  metadata: jsonb("metadata").$type<Record<string, unknown>>(),
+});
+
+export const oidcStates = pgTable("oidc_states", {
+  state: text("state").notNull().primaryKey(),
+  provider: text("provider").notNull(),
+  nonce: text("nonce"),
+  code_verifier: text("code_verifier").notNull(),
+  redirect_to: text("redirect_to"),
+  created_at: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  expires_at: timestamp("expires_at", { withTimezone: true }).notNull(),
+  link_user_id: uuid("link_user_id").references(() => users.id, {
+    onDelete: "cascade",
+  }),
+  link_session_id: text("link_session_id"),
 });
 
 export type Point = {
@@ -105,3 +121,4 @@ export type DbStroke = typeof strokes.$inferSelect;
 export type NewDbStroke = typeof strokes.$inferInsert;
 export type DbSession = typeof sessions.$inferSelect;
 export type NewDbSession = typeof sessions.$inferInsert;
+export type DbOidcState = typeof oidcStates.$inferSelect;
