@@ -16,19 +16,31 @@ services:
   server:
     build: ./server
     ports:
-      - "3001:3001"
+      - "3001:${SERVER_PORT}"
     env_file:
       - ./server/.env
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:${SERVER_PORT} || exit 1"]
+      interval: 2s
+      timeout: 5s
+      retries: 5
+    depends_on:
+      db:
+        condition: service_healthy
 
   client:
     build:
       context: ./client
       args:
-        NEXT_PUBLIC_API_URL: "http://localhost:3001"
+        NEXT_PUBLIC_API_URL: "http://localhost:${SERVER_PORT}"
     ports:
-      - "3000:3000"
+      - "3000:${CLIENT_PORT}"
     env_file:
       - ./client/.env
+    depends_on:
+      server:
+        condition: service_healthy
 
-  volumes:
-    artemis-data:
+
+volumes:
+  - artemis-data:
