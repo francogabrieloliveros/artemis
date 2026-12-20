@@ -1,82 +1,65 @@
 import { Injectable } from "@nestjs/common";
 import { type Canvas } from "./schema/canvas.schema.js";
 import { UsersRepository } from "../users/users.repository.js";
+import { InjectDrizzle } from "@nestjs/drizzle";
+import { type Database } from "../db/database.js";
+import { canvases, NewDbCanvas, type DbCanvas } from "../db/schema.js";
+import { eq } from "drizzle-orm";
+import { users } from "../db/schema.js";
 
 @Injectable()
 export class CanvasRepository {
-  constructor(private readonly usersRepository: UsersRepository) {}
+  constructor(
+    private readonly usersRepository: UsersRepository,
+    @InjectDrizzle() private readonly db: Database,
+  ) {}
 
-  // This is a placeholder
-  private readonly canvases: Canvas[] = [
-    {
-      id: crypto.randomUUID(),
-      owner_id: "550e8400-e29b-41d4-a716-446655440002",
-      width: 1920,
-      height: 1080,
-      is_public: true,
-      code: "FFFFFFF",
-    },
-  ];
-
-  async findByCode(code: string): Promise<Canvas | undefined> {
-    return this.canvases.find((canvas) => canvas.code === code);
+  async findByCode(code: string): Promise<DbCanvas | undefined> {
+    const [canvas] = await this.db
+      .select()
+      .from(canvases)
+      .where(eq(canvases.code, code));
+    return canvas;
   }
 
-  async findByOwner(ownerId: string): Promise<Canvas[] | []> {
-    return this.canvases.filter((canvas) => canvas.owner_id === ownerId);
+  async findByOwner(ownerId: string): Promise<DbCanvas[]> {
+    return await this.db
+      .select()
+      .from(canvases)
+      .where(eq(canvases.owner_id, ownerId));
   }
 
-  async findAllPublic(): Promise<(Canvas & { username: string })[] | []> {
-    const publicCanvases = this.canvases.filter((canvas) => canvas.is_public);
+  async findAllPublic(): Promise<(DbCanvas & { username: string })[]> {
+    const publicCanvases = await this.db
+      .select()
+      .from(canvases)
+      .innerJoin(users, eq(canvases.owner_id, users.id))
+      .where(eq(canvases.is_public, true));
 
-    return Promise.all(
-      publicCanvases.map(async (canvas) => {
-        const owner = await this.usersRepository.findById(canvas.owner_id);
-        return { ...canvas, username: owner!.username };
-      }),
-    );
+    return publicCanvases.map((pc) => ({
+      username: pc.users.username,
+      ...pc.canvases,
+    }));
   }
 
-  async create(
-    code: string,
-    ownerId: string,
-    width: number,
-    height: number,
-    isPublic: boolean,
-  ): Promise<Canvas> {
-    const newCanvas: Canvas = {
-      id: crypto.randomUUID(),
-      code,
-      owner_id: ownerId,
-      width,
-      height,
-      is_public: isPublic,
-    };
-
-    this.canvases.push(newCanvas);
-    return newCanvas;
+  async create(data: NewDbCanvas): Promise<Canvas> {
+    const [canvas] = await this.db.insert(canvases).values(data).returning();
+    return canvas;
   }
 
   async update(
     code: string,
-    width?: number,
-    height?: number,
-    isPublic?: boolean,
-  ): Promise<Canvas | null> {
-    const canvas = (await this.findByCode(code))!;
-    const canvasIndex = this.canvases.findIndex((c) => c === canvas);
-    const newCanvas = { ...canvas };
-    newCanvas.width = width ?? newCanvas.width;
-    newCanvas.height = height ?? newCanvas.height;
-    newCanvas.is_public = isPublic ?? newCanvas.is_public;
-
-    this.canvases[canvasIndex] = newCanvas;
-    return newCanvas;
+    data: Partial<NewDbCanvas>,
+  ): Promise<DbCanvas | undefined> {
+    const [canvas] = await this.db
+      .update(canvases)
+      .set(data)
+      .where(eq(canvases.code, code))
+      .returning();
+    return canvas;
   }
 
   async remove(code: string) {
-    const canvas = await this.findByCode(code);
-    const canvasIndex = this.canvases.findIndex((c) => c === canvas);
-    this.canvases.splice(canvasIndex, 1);
+    await this.db.delete(canvases).where(eq(canvases.code, code));
   }
 }

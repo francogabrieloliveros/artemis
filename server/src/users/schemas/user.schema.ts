@@ -13,10 +13,15 @@ export const userSchema = z.object({
       "Username can only contain lowercase letters, numbers, and underscores",
     ),
   email: z.email(),
-  password_hash: z.string().min(1),
+  password_hash: z.string().min(1).nullable(),
+  google_sub: z.string().min(1).nullable(),
+  created_at: z.date(),
 });
 
-export const publicUserSchema = userSchema.omit("password_hash");
+export const publicUserSchema = userSchema.omit({
+  password_hash: true,
+  google_sub: true,
+});
 
 export type User = z.infer<typeof userSchema>;
 export type PublicUser = Omit<User, "password_hash">;

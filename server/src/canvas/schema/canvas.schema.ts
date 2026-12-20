@@ -9,6 +9,8 @@ export const canvasSchema = z.object({
   width: z.int().positive(),
   height: z.int().positive(),
   is_public: z.boolean().default(false),
+  created_at: z.date(),
+  updated_at: z.date(),
 });
 
 export type Canvas = z.infer<typeof canvasSchema>;

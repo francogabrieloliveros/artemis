@@ -30,13 +30,13 @@ export class CanvasService {
   async create(userId: string, createDto: CreateCanvasDto): Promise<Canvas> {
     const code = await this.generateCode();
 
-    return await this.canvasRepository.create(
+    return await this.canvasRepository.create({
       code,
-      userId,
-      createDto.width,
-      createDto.height,
-      createDto.is_public,
-    );
+      owner_id: userId,
+      width: createDto.width,
+      height: createDto.height,
+      is_public: createDto.is_public,
+    });
   }
 
   async findByCode(code: string): Promise<Canvas> {
@@ -58,7 +58,7 @@ export class CanvasService {
   async update(
     userId: string,
     updateDto: UpdateCanvasDto & { code: string },
-  ): Promise<Canvas | null> {
+  ): Promise<Canvas | undefined> {
     const canvas = await this.canvasRepository.findByCode(updateDto.code);
     if (!canvas)
       throw new NotFoundException(
@@ -68,12 +68,11 @@ export class CanvasService {
     if (canvas.owner_id !== userId)
       throw new ForbiddenException("Only the canvas owner can update settings");
 
-    return this.canvasRepository.update(
-      updateDto.code,
-      updateDto.width ?? undefined,
-      updateDto.height ?? undefined,
-      updateDto.is_public ?? undefined,
-    );
+    return this.canvasRepository.update(updateDto.code, {
+      width: updateDto.width ?? undefined,
+      height: updateDto.height ?? undefined,
+      is_public: updateDto.is_public ?? undefined,
+    });
   }
 
   async remove(userId: string, code: string): Promise<void> {
