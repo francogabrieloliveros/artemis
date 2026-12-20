@@ -7,7 +7,9 @@ import { AuthModule } from "./auth/auth.module.js";
 import { UsersModule } from "./users/users.module.js";
 import { CanvasModule } from "./canvas/canvas.module.js";
 import { AuthenticationModule, google } from "@nestjs/authentication";
-import { DbModule } from "./db/db.module.js";
+import { DrizzleModule } from "@nestjs/drizzle";
+import { drizzle } from "drizzle-orm/node-postgres";
+import { relations } from "./db/relations.js";
 
 @Module({
   imports: [
@@ -32,10 +34,17 @@ import { DbModule } from "./db/db.module.js";
         },
       }),
     }),
+    DrizzleModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        connection: config.getOrThrow<string>("DATABASE_URL"),
+        drizzle,
+        relations,
+      }),
+    }),
     AuthModule,
     UsersModule,
     CanvasModule,
-    DbModule,
   ],
   controllers: [AppController],
   providers: [AppService],
