@@ -14,6 +14,7 @@ import { AuthenticationModule, google } from "@nestjs/authentication";
     AuthenticationModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
+        allowInMemoryStorage: true,
         session: {
           absoluteTtl: "14d",
           idleTtl: "3d",
