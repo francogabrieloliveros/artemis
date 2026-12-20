@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { strokePointSchema } from "../../../db/stroke.schema.js";
+import { strokePointSchema } from "../schema/stroke.schema.js";
 
 export const createStrokeSchema = z.object({
   points: z

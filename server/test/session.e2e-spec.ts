@@ -73,7 +73,7 @@ describe("Session (e2e)", () => {
     await request(app.getHttpServer())
       .post("/auth/logout")
       .set("Cookie", cookie)
-      .expect(200);
+      .expect(204);
 
     await request(app.getHttpServer())
       .get("/auth/me")

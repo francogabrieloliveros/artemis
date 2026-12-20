@@ -36,15 +36,15 @@ describe("StrokesController (e2e)", () => {
       .expect(200);
     ownerCookie = ownerLogin.headers["set-cookie"][0].split(";")[0];
 
-    // Other user signs up and logs in
-    const otherSignUp = await request(app.getHttpServer())
+    const _ = await request(app.getHttpServer())
       .post("/auth/sign-up")
       .send({
-        username: "otherstrokeuser",
+        username: "otherstroke",
         email: "otherstroke@test.com",
         password: "password123",
       })
       .expect(201);
+    ownerId = ownerSignUp.body.user.id;
 
     const otherLogin = await request(app.getHttpServer())
       .post("/auth/login")
