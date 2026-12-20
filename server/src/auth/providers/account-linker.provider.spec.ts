@@ -62,7 +62,7 @@ describe("AccountLinker", () => {
     expect(result?.username).toBe("ada_existing");
 
     // Verify it was actually linked by (provider, subject)
-    const linked = await usersRepo.findByIdentity("google", "sub-verified-1");
+    const linked = await usersRepo.findByIdentity("sub-verified-1");
     expect(linked?.id).toBe(existing.id);
   });
 
@@ -84,9 +84,7 @@ describe("AccountLinker", () => {
     );
 
     expect(result).toBeNull();
-    expect(
-      await usersRepo.findByIdentity("google", "sub-unverified-1"),
-    ).toBeNull();
+    expect(await usersRepo.findByIdentity("sub-unverified-1")).toBeNull();
   });
 
   it("creates a new OAuth-only user using only the first name", async () => {

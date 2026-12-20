@@ -48,10 +48,7 @@ export class AccountLinker extends OidcAccountResolver {
     _tokens: OAuthTokens,
     _ctx: OidcResolveContext,
   ) {
-    const linked = await this.usersRepository.findByIdentity(
-      profile.provider,
-      profile.subject,
-    );
+    const linked = await this.usersRepository.findByIdentity(profile.subject);
     if (linked) return linked;
 
     if (!profile.email || !profile.emailVerified) return null;
@@ -65,10 +62,6 @@ export class AccountLinker extends OidcAccountResolver {
       });
     }
 
-    return this.usersRepository.linkIdentity(
-      user.id,
-      profile.provider,
-      profile.subject,
-    );
+    return this.usersRepository.linkIdentity(user.id, profile.subject);
   }
 }
