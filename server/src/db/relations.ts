@@ -5,6 +5,7 @@ export const relations = defineRelations(schema, (r) => ({
   users: {
     canvases: r.many.canvases(),
     strokes: r.many.strokes(),
+    sessions: r.many.sessions(),
   },
   canvases: {
     owner: r.one.users({
@@ -20,6 +21,18 @@ export const relations = defineRelations(schema, (r) => ({
     }),
     author: r.one.users({
       from: r.strokes.author_id,
+      to: r.users.id,
+    }),
+  },
+  sessions: {
+    user: r.one.users({
+      from: r.sessions.user_id,
+      to: r.users.id,
+    }),
+  },
+  oidcStates: {
+    user: r.one.users({
+      from: r.oidcStates.link_user_id,
       to: r.users.id,
     }),
   },
