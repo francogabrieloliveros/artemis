@@ -5,6 +5,7 @@ import { type CreateCanvasDto } from "@/types/canvas/create-canvas.dto";
 import { type Canvas } from "@/types/canvas/canvas";
 import { type PublicCanvas } from "@/types/canvas/public-canvas";
 import { type EditCanvasDto } from "@/types/canvas/edit-canvas.dto";
+import { Stroke } from "@/types/stroke";
 
 export async function createCanvas(dto: CreateCanvasDto): Promise<Canvas> {
   const res = await api.post<ApiResponse<Canvas>>("/canvas", dto);
@@ -37,6 +38,33 @@ export async function deleteCanvas(code: string): Promise<void> {
 export async function listPublicCanvases(): Promise<PublicCanvas[]> {
   const res = await api.get<ApiResponse<PublicCanvas[]>>("/canvas/public");
   return unwrap(res.data);
+}
+
+type ServerStroke = Omit<Stroke, "width"> & { brush_width: number };
+
+function toClientStroke(s: ServerStroke): Stroke {
+  return { ...s, width: s.brush_width };
+}
+
+function toServerStrokes(strokes: Stroke[]): ServerStroke[] {
+  return strokes.map((s) => ({ ...s, brush_width: s.width }));
+}
+
+export async function getStrokes(code: string): Promise<Stroke[]> {
+  const res = await api.get<ApiResponse<ServerStroke[]>>(
+    `/canvas/${encodeURIComponent(code)}/strokes`,
+  );
+  return unwrap(res.data).map(toClientStroke);
+}
+
+export async function saveStrokes(
+  code: string,
+  strokes: Stroke[],
+): Promise<void> {
+  await api.post(
+    `/canvas/${encodeURIComponent(code)}/strokes`,
+    toServerStrokes(strokes),
+  );
 }
 
 export const CANVAS_CODE_REGEX = /^[A-Z0-9]{7}$/;
