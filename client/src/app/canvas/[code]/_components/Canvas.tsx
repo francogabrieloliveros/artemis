@@ -2,15 +2,15 @@
 
 import { useEffect, useRef } from "react";
 import { draw } from "../_helpers/draw";
-import type { StrokeDto } from "@/types/stroke";
+import type { Stroke } from "@/types/stroke";
 import { RES } from "@/types/config";
 
 interface CanvasProps {
   canvasRef: React.RefObject<HTMLCanvasElement | null>;
   width: number;
   height: number;
-  strokes: StrokeDto[];
-  current: StrokeDto | null;
+  strokes: Stroke[];
+  current: Stroke | null;
   scale: number;
   rotation: number;
   pan: { x: number; y: number };

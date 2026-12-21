@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from "react";
 import type { Point } from "@/types/point";
 import type { Stroke } from "@/types/stroke";
 
-export function useStrokeHistory() {
+export function useStrokeHistory(initialStrokes: Stroke[] = []) {
   const currentRef = useRef<Stroke | null>(null);
   const [current, setCurrent] = useState<Stroke | null>(null);
 
@@ -10,7 +10,7 @@ export function useStrokeHistory() {
     strokes: Stroke[][];
     index: number;
   }>({
-    strokes: [[]],
+    strokes: [initialStrokes],
     index: 0,
   });
 
