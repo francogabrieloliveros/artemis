@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useRef, useState, useEffect } from "react";
 import Canvas from "./Canvas";
 import Toolbar from "./Toolbar";
 import ZoomButtons from "./ZoomButtons";
@@ -13,18 +13,24 @@ import { useStrokeHistory } from "../_hooks/useStrokeHistory";
 import { useViewport } from "../_hooks/useViewport";
 import type { Tools } from "@/types/tools";
 import type { CanvasConfig } from "@/types/canvas/canvas-config";
+import { saveStrokes } from "@/lib/canvas";
+import type { Stroke } from "@/types/stroke";
 
 type CanvasViewProps = {
   initialConfig: CanvasConfig;
+  initialStrokes: Stroke[];
   isOwner: boolean;
 };
 
 export default function CanvasView({
   initialConfig,
+  initialStrokes,
   isOwner,
 }: CanvasViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const savedCountRef = useRef(initialStrokes.length);
+  const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [canvasConfig, setCanvasConfig] = useState<CanvasConfig>(initialConfig);
   const [tool, setTool] = useState<Tools>("pen");
@@ -62,7 +68,7 @@ export default function CanvasView({
     commitStroke,
     undo,
     redo,
-  } = useStrokeHistory();
+  } = useStrokeHistory(initialStrokes);
 
   useCanvasShortcuts({
     onUndo: undo,
@@ -80,6 +86,19 @@ export default function CanvasView({
     onSetBrushSize: setBrushSize,
     setShowSize: setShowSize,
   });
+
+  useEffect(() => {
+    if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
+    saveTimeoutRef.current = setTimeout(() => {
+      const pending = strokes.slice(savedCountRef.current);
+      if (pending.length > 0) {
+        saveStrokes(initialConfig.canvasCode, pending).then(() => {
+          savedCountRef.current = strokes.length;
+        });
+      }
+      saveTimeoutRef.current = null;
+    }, 500);
+  }, [strokes, initialConfig.canvasCode]);
 
   const onPointerDown = useCallback(
     (e: React.PointerEvent) => {

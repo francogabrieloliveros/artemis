@@ -72,7 +72,13 @@ export function CanvasGate() {
         </Message>
       );
     case "ready":
-      return <CanvasView initialConfig={state.config} isOwner={isOwner} />;
+      return (
+        <CanvasView
+          initialConfig={state.config}
+          initialStrokes={state.strokes}
+          isOwner={isOwner}
+        />
+      );
   }
 }
 

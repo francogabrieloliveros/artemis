@@ -3,12 +3,18 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { isAxiosError } from "axios";
-import { getCanvas, normalizeCode, CANVAS_CODE_REGEX } from "@/lib/canvas";
+import {
+  getCanvas,
+  normalizeCode,
+  CANVAS_CODE_REGEX,
+  getStrokes,
+} from "@/lib/canvas";
 import type { CanvasConfig } from "@/types/canvas/canvas-config";
+import type { Stroke } from "@/types/stroke";
 
 export type CanvasState =
   | { status: "loading" }
-  | { status: "ready"; config: CanvasConfig }
+  | { status: "ready"; config: CanvasConfig; strokes: Stroke[] }
   | { status: "not-found" }
   | { status: "unauthenticated" }
   | { status: "error" };
@@ -31,7 +37,7 @@ export function useCanvas(): CanvasState {
     let cancelled = false;
 
     getCanvas(code)
-      .then((canvas) => {
+      .then(async (canvas) => {
         if (cancelled) return;
 
         if (!canvas) {
@@ -39,6 +45,7 @@ export function useCanvas(): CanvasState {
           return;
         }
 
+        const strokes = await getStrokes(code).catch(() => []);
         const config: CanvasConfig = {
           width: canvas.width,
           height: canvas.height,
@@ -46,7 +53,7 @@ export function useCanvas(): CanvasState {
           public: canvas.is_public,
           ownerId: canvas.owner_id,
         };
-        setResult({ code, state: { status: "ready", config } });
+        setResult({ code, state: { status: "ready", config, strokes } });
       })
       .catch((error) => {
         if (cancelled) return;
