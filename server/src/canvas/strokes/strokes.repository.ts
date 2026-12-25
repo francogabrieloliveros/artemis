@@ -15,6 +15,7 @@ export class StrokesRepository {
     return await this.db
       .insert(strokes)
       .values(data.map((stroke) => ({ ...stroke, canvas_id: canvasId })))
+      .onConflictDoNothing()
       .returning();
   }
 
