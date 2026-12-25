@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
 import { StrokesRepository } from "./strokes.repository.js";
 import { CanvasRepository } from "../canvas.repository.js";
 import { type CreateStrokeDto } from "./dto/create-strokes.dto.js";
@@ -39,5 +43,30 @@ export class StrokesService {
     }
 
     return await this.strokesRepository.findByCanvas(canvas.id);
+  }
+
+  async undoStroke(code: string, userId: string, strokeId: string) {
+    const canvasId = await this.findOwnStroke(code, userId, strokeId);
+    await this.strokesRepository.undoStroke(canvasId, strokeId);
+  }
+
+  async redoStroke(code: string, userId: string, strokeId: string) {
+    const canvasId = await this.findOwnStroke(code, userId, strokeId);
+    await this.strokesRepository.redoStroke(canvasId, strokeId);
+  }
+
+  private async findOwnStroke(code: string, userId: string, strokeId: string) {
+    const canvas = await this.canvasRepository.findByCode(code);
+    const stroke = await this.strokesRepository.findById(strokeId);
+
+    if (!canvas || !stroke || canvas.id !== stroke.canvas_id)
+      throw new NotFoundException("Canvas or stroke not found");
+
+    if (stroke.author_id !== userId)
+      throw new ForbiddenException(
+        "You can only undo or redo your own strokes",
+      );
+
+    return canvas.id;
   }
 }

@@ -6,6 +6,8 @@ import {
   Body,
   Param,
   Controller,
+  Delete,
+  ParseUUIDPipe,
 } from "@nestjs/common";
 import { StrokesService } from "./strokes.service.js";
 import {
@@ -27,7 +29,7 @@ export class StrokesController {
     @Param("code") code: string,
     @Body({ schema: createStrokesSchema }) body: CreateStrokeDto[],
   ) {
-    return this.strokesService.createStrokes(code, user.id, body);
+    return await this.strokesService.createStrokes(code, user.id, body);
   }
 
   @Get()
@@ -35,5 +37,27 @@ export class StrokesController {
   @Authenticate()
   async getStrokes(@Param("code") code: string) {
     return this.strokesService.getStrokes(code);
+  }
+
+  @Delete(":id")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Authenticate()
+  async undoStroke(
+    @CurrentUser() user: PublicUser,
+    @Param("code") code: string,
+    @Param("id", ParseUUIDPipe) id: string,
+  ) {
+    return await this.strokesService.undoStroke(code, user.id, id);
+  }
+
+  @Post(":id/restore")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Authenticate()
+  async redoStroke(
+    @CurrentUser() user: PublicUser,
+    @Param("code") code: string,
+    @Param("id", ParseUUIDPipe) id: string,
+  ) {
+    return await this.strokesService.redoStroke(code, user.id, id);
   }
 }
