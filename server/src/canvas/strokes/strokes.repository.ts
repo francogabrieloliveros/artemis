@@ -23,6 +23,6 @@ export class StrokesRepository {
       .select()
       .from(strokes)
       .where(eq(strokes.canvas_id, canvasId))
-      .orderBy(strokes.created_at);
+      .orderBy(strokes.seq);
   }
 }
