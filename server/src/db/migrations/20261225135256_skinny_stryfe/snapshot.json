@@ -2,7 +2,7 @@
   "type": "base",
   "version": "10",
   "dialect": "postgres",
-  "id": "49b465dd-c594-4539-8bb8-d03b6eeb5dac",
+  "id": "8d7c6cac-3391-49a9-914c-25333e566991",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -682,6 +682,28 @@
       "default": "false",
       "generated": null,
       "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "strokes",
+      "name": "seq",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": {
+        "type": "always",
+        "name": "strokes_seq_seq",
+        "increment": "1",
+        "startWith": "1",
+        "minValue": "1",
+        "maxValue": "9223372036854775807",
+        "cache": 1,
+        "cycle": false
+      },
       "entityType": "columns"
     },
     {

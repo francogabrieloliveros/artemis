@@ -9,6 +9,7 @@ import {
   uuid,
   jsonb,
   index,
+  bigint,
 } from "drizzle-orm/pg-core";
 
 export const users = pgTable("users", {
@@ -99,6 +100,7 @@ export const strokes = pgTable(
     color: text("color").notNull(),
     brush_width: integer("brush_width").notNull(),
     erase: boolean("erase").notNull().default(false),
+    seq: bigint({ mode: "number" }).generatedAlwaysAsIdentity(),
     created_at: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

@@ -231,4 +231,37 @@ describe("StrokesController (e2e)", () => {
         .expect(404);
     });
   });
+
+  describe("stroke replay order", () => {
+    it("returns a batch of strokes in the order it was sent", async () => {
+      const canvas = await request(app.getHttpServer())
+        .post("/canvas")
+        .set("Cookie", ownerCookie)
+        .send({ width: 800, height: 600, is_public: false })
+        .expect(201);
+      const url = `/canvas/${canvas.body.code}/strokes`;
+
+      const colors = ["#111111", "#222222", "#333333", "#444444", "#555555"];
+
+      await request(app.getHttpServer())
+        .post(url)
+        .set("Cookie", ownerCookie)
+        .send(
+          colors.map((color) => ({
+            points: [{ x: 1, y: 1 }],
+            color,
+            brush_width: 5,
+            erase: false,
+          })),
+        )
+        .expect(201);
+
+      const res = await request(app.getHttpServer())
+        .get(url)
+        .set("Cookie", ownerCookie)
+        .expect(200);
+
+      expect(res.body.map((s: any) => s.color)).toEqual(colors);
+    });
+  });
 });
