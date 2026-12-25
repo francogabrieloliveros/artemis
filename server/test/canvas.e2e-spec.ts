@@ -6,10 +6,9 @@ import { AppModule } from "../src/app.module.js";
 describe("CanvasController (e2e)", () => {
   let app: INestApplication;
   let ownerCookie: string;
-  let ownerId: string;
   let otherCookie: string;
-  let otherId: string;
   let createdCode: string;
+  let ownerUsername: string;
 
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
@@ -29,7 +28,7 @@ describe("CanvasController (e2e)", () => {
       })
       .expect(201);
 
-    ownerId = ownerSignUp.body.user.id;
+    ownerUsername = ownerSignUp.body.user.username;
 
     const ownerLogin = await request(app.getHttpServer())
       .post("/auth/login")
@@ -38,7 +37,7 @@ describe("CanvasController (e2e)", () => {
 
     ownerCookie = ownerLogin.headers["set-cookie"][0].split(";")[0];
 
-    const otherSignUp = await request(app.getHttpServer())
+    await request(app.getHttpServer())
       .post("/auth/sign-up")
       .send({
         username: "othercanvasuser",
@@ -46,8 +45,6 @@ describe("CanvasController (e2e)", () => {
         password: "password123",
       })
       .expect(201);
-
-    otherId = otherSignUp.body.user.id;
 
     const otherLogin = await request(app.getHttpServer())
       .post("/auth/login")
@@ -67,7 +64,6 @@ describe("CanvasController (e2e)", () => {
         .post("/canvas")
         .set("Cookie", ownerCookie)
         .send({
-          owner_id: ownerId,
           width: 1920,
           height: 1080,
           is_public: true,
@@ -96,7 +92,6 @@ describe("CanvasController (e2e)", () => {
     return request(app.getHttpServer())
       .post("/canvas")
       .send({
-        owner_id: ownerId,
         width: 800,
         height: 600,
         is_public: false,
@@ -123,11 +118,14 @@ describe("CanvasController (e2e)", () => {
   });
 
   describe("GET /canvas/public", () => {
-    it("returns public canvases metadata only", () => {
-      return request(app.getHttpServer())
+    it("returns public canvases metadata only with owner username", async () => {
+      const res = await request(app.getHttpServer())
         .get("/canvas/public")
-        .set("Cookie", ownerCookie)
         .expect(200);
+
+      const canvas = res.body.find((c: any) => c.code === createdCode);
+      expect(canvas).toBeDefined();
+      expect(canvas.username).toBe(ownerUsername);
     });
 
     it("hides private canvases from public listing", async () => {
@@ -135,7 +133,6 @@ describe("CanvasController (e2e)", () => {
         .post("/canvas")
         .set("Cookie", ownerCookie)
         .send({
-          owner_id: ownerId,
           width: 200,
           height: 200,
           is_public: false,
@@ -173,11 +170,18 @@ describe("CanvasController (e2e)", () => {
   });
 
   describe("PATCH /canvas/:code", () => {
+    it("rejects unauthorized patch with 401", () => {
+      return request(app.getHttpServer())
+        .patch(`/canvas/${createdCode}`)
+        .send({ width: 1280, is_public: false })
+        .expect(401);
+    });
+
     it("allows owner to update canvas settings", () => {
       return request(app.getHttpServer())
         .patch(`/canvas/${createdCode}`)
         .set("Cookie", ownerCookie)
-        .send({ requester_id: ownerId, width: 1280, is_public: false })
+        .send({ width: 1280, is_public: false })
         .expect(200)
         .expect((res) => {
           expect(res.body).toHaveProperty("width", 1280);
@@ -189,33 +193,30 @@ describe("CanvasController (e2e)", () => {
       return request(app.getHttpServer())
         .patch(`/canvas/${createdCode}`)
         .set("Cookie", otherCookie)
-        .send({ requester_id: ownerId, width: 1280, is_public: false })
+        .send({ width: 1280, is_public: false })
         .expect(403);
+    });
+
+    it("rejects unknown code with 404", () => {
+      return request(app.getHttpServer())
+        .patch("/canvas/INVALID")
+        .set("Cookie", ownerCookie)
+        .send({ width: 100 })
+        .expect(404);
     });
   });
 
-  it("rejects non-owner update with 403", () => {
-    return request(app.getHttpServer())
-      .patch(`/canvas/${createdCode}`)
-      .set("Cookie", otherCookie)
-      .send({ requester_id: otherId, width: 100 })
-      .expect(403);
-  });
-
-  it("rejects unknown code with 404", () => {
-    return request(app.getHttpServer())
-      .patch("/canvas/INVALID")
-      .set("Cookie", ownerCookie)
-      .send({ requester_id: ownerId, width: 100 })
-      .expect(404);
-  });
-
   describe("DELETE /canvas/:code", () => {
+    it("rejects unauthorized delete with 401", () => {
+      return request(app.getHttpServer())
+        .delete(`/canvas/${createdCode}`)
+        .expect(401);
+    });
+
     it("rejects non-owner delete with 403", () => {
       return request(app.getHttpServer())
         .delete(`/canvas/${createdCode}`)
         .set("Cookie", otherCookie)
-        .send({ requester_id: otherId })
         .expect(403);
     });
 
@@ -223,7 +224,6 @@ describe("CanvasController (e2e)", () => {
       return request(app.getHttpServer())
         .delete("/canvas/INVALID")
         .set("Cookie", ownerCookie)
-        .send({ requester_id: ownerId })
         .expect(404);
     });
 
@@ -231,7 +231,6 @@ describe("CanvasController (e2e)", () => {
       return request(app.getHttpServer())
         .delete(`/canvas/${createdCode}`)
         .set("Cookie", ownerCookie)
-        .send({ requester_id: ownerId })
         .expect(204);
     });
 

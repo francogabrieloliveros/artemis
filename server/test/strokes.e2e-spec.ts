@@ -8,6 +8,7 @@ describe("StrokesController (e2e)", () => {
   let ownerCookie: string;
   let ownerId: string;
   let otherCookie: string;
+  let otherId: string;
   let createdCode: string;
 
   beforeAll(async () => {
@@ -19,7 +20,6 @@ describe("StrokesController (e2e)", () => {
     app.useGlobalPipes(new StandardSchemaValidationPipe());
     await app.init();
 
-    // Owner signs up and logs in
     const ownerSignUp = await request(app.getHttpServer())
       .post("/auth/sign-up")
       .send({
@@ -36,7 +36,7 @@ describe("StrokesController (e2e)", () => {
       .expect(200);
     ownerCookie = ownerLogin.headers["set-cookie"][0].split(";")[0];
 
-    const _ = await request(app.getHttpServer())
+    await request(app.getHttpServer())
       .post("/auth/sign-up")
       .send({
         username: "otherstroke",
@@ -51,8 +51,8 @@ describe("StrokesController (e2e)", () => {
       .send({ email: "otherstroke@test.com", password: "password123" })
       .expect(200);
     otherCookie = otherLogin.headers["set-cookie"][0].split(";")[0];
+    otherId = otherLogin.body.user.id;
 
-    // Owner creates a canvas
     const createCanvas = await request(app.getHttpServer())
       .post("/canvas")
       .set("Cookie", ownerCookie)
@@ -108,6 +108,34 @@ describe("StrokesController (e2e)", () => {
           expect(res.body[0]).toHaveProperty("author_id", ownerId);
           expect(res.body[0]).toHaveProperty("canvas_id");
           expect(res.body[0]).toHaveProperty("created_at");
+        });
+    });
+
+    it("creates strokes and returns the proper author id", () => {
+      const strokes = [
+        {
+          points: [
+            { x: 10, y: 20 },
+            { x: 30, y: 40 },
+          ],
+          color: "#ff0000",
+          brush_width: 5,
+          erase: false,
+        },
+        {
+          points: [{ x: 50, y: 60 }],
+          color: "#00ff00",
+          brush_width: 10,
+          erase: true,
+        },
+      ];
+      return request(app.getHttpServer())
+        .post(`/canvas/${createdCode}/strokes`)
+        .set("Cookie", otherCookie)
+        .send(strokes)
+        .expect(201)
+        .expect((res) => {
+          expect(res.body[0].author_id).toEqual(otherId);
         });
     });
 
@@ -197,7 +225,6 @@ describe("StrokesController (e2e)", () => {
         .set("Cookie", ownerCookie)
         .expect(204);
 
-      // Canvas no longer exists, so strokes endpoint returns 404
       await request(app.getHttpServer())
         .get(`/canvas/${createdCode}/strokes`)
         .set("Cookie", ownerCookie)
