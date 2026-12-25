@@ -55,6 +55,8 @@ CREATE TABLE "users" (
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
+CREATE INDEX "canvas_owner_idx" ON "canvases" ("owner_id");--> statement-breakpoint
+CREATE INDEX "stroke_canvas_id_idx" ON "strokes" ("canvas_id","id");--> statement-breakpoint
 ALTER TABLE "canvases" ADD CONSTRAINT "canvases_owner_id_users_id_fkey" FOREIGN KEY ("owner_id") REFERENCES "users"("id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "oidc_states" ADD CONSTRAINT "oidc_states_link_user_id_users_id_fkey" FOREIGN KEY ("link_user_id") REFERENCES "users"("id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "sessions" ADD CONSTRAINT "sessions_user_id_users_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE;--> statement-breakpoint

@@ -8,6 +8,7 @@ import {
   timestamp,
   uuid,
   jsonb,
+  index,
 } from "drizzle-orm/pg-core";
 
 export const users = pgTable("users", {
@@ -41,6 +42,7 @@ export const canvases = pgTable(
       .$onUpdate(() => new Date()),
   },
   (table) => [
+    index("canvas_owner_idx").on(table.owner_id),
     check("code_format_check", sql`${table.code} ~ '^[A-Z0-9]{7}$'`),
     check("width_positive_check", sql`${table.width} > 0`),
     check("height_positive_check", sql`${table.height} > 0`),
@@ -102,6 +104,7 @@ export const strokes = pgTable(
       .defaultNow(),
   },
   (table) => [
+    index("stroke_canvas_id_idx").on(table.canvas_id, table.id),
     check(
       "points_non_empty_array_check",
       sql`jsonb_typeof(${table.points}) = 'array' AND jsonb_array_length(${table.points}) > 0`,
