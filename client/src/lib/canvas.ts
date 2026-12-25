@@ -60,10 +60,23 @@ export async function getStrokes(code: string): Promise<Stroke[]> {
 export async function saveStrokes(
   code: string,
   strokes: Stroke[],
-): Promise<void> {
-  await api.post(
+): Promise<Stroke[]> {
+  const res = await api.post<ApiResponse<ServerStroke[]>>(
     `/canvas/${encodeURIComponent(code)}/strokes`,
     toServerStrokes(strokes),
+  );
+  return unwrap(res.data).map(toClientStroke);
+}
+
+export async function undoStroke(code: string, id: string): Promise<void> {
+  await api.delete(
+    `/canvas/${encodeURIComponent(code)}/strokes/${encodeURIComponent(id)}`,
+  );
+}
+
+export async function restoreStroke(code: string, id: string): Promise<void> {
+  await api.post(
+    `/canvas/${encodeURIComponent(code)}/strokes/${encodeURIComponent(id)}/restore`,
   );
 }
 

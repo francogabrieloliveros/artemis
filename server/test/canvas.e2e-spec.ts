@@ -206,6 +206,61 @@ describe("CanvasController (e2e)", () => {
     });
   });
 
+  describe("undo and redo", () => {
+    it("lets only the author undo and restore a stroke", async () => {
+      const server = app.getHttpServer();
+      const canvas = await request(server)
+        .post("/canvas")
+        .set("Cookie", ownerCookie)
+        .send({ width: 800, height: 600, is_public: false })
+        .expect(201);
+      const url = `/canvas/${canvas.body.code}/strokes`;
+
+      const created = await request(server)
+        .post(url)
+        .set("Cookie", otherCookie)
+        .send([{ points: [{ x: 1, y: 1 }], color: "#000000", brush_width: 5 }])
+        .expect(201);
+      const id = created.body[0].id;
+
+      const count = async () =>
+        (await request(server).get(url).set("Cookie", ownerCookie).expect(200))
+          .body.length;
+
+      await request(server).delete(`${url}/${id}`).expect(401);
+      await request(server)
+        .delete(`${url}/${id}`)
+        .set("Cookie", ownerCookie)
+        .expect(403);
+      expect(await count()).toBe(1);
+
+      await request(server)
+        .delete(`${url}/${id}`)
+        .set("Cookie", otherCookie)
+        .expect(204);
+      expect(await count()).toBe(0);
+
+      await request(server)
+        .post(`${url}/${id}/restore`)
+        .set("Cookie", ownerCookie)
+        .expect(403);
+      await request(server)
+        .post(`${url}/${id}/restore`)
+        .set("Cookie", otherCookie)
+        .expect(204);
+      expect(await count()).toBe(1);
+
+      await request(server)
+        .delete(`${url}/abc`)
+        .set("Cookie", otherCookie)
+        .expect(400);
+      await request(server)
+        .delete(`${url}/${crypto.randomUUID()}`)
+        .set("Cookie", otherCookie)
+        .expect(404);
+    });
+  });
+
   describe("DELETE /canvas/:code", () => {
     it("rejects unauthorized delete with 401", () => {
       return request(app.getHttpServer())

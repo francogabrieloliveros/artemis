@@ -2,7 +2,7 @@
   "type": "base",
   "version": "10",
   "dialect": "postgres",
-  "id": "8d7c6cac-3391-49a9-914c-25333e566991",
+  "id": "cd991e04-93c1-4e98-a103-7a293985f1c7",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -704,6 +704,19 @@
         "cache": 1,
         "cycle": false
       },
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "strokes",
+      "name": "deleted_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
       "entityType": "columns"
     },
     {
