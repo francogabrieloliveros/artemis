@@ -2,7 +2,7 @@
   "type": "base",
   "version": "10",
   "dialect": "postgres",
-  "id": "b6641f7d-d253-4ddd-92e0-553306014cd9",
+  "id": "49b465dd-c594-4539-8bb8-d03b6eeb5dac",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -104,6 +104,47 @@
       ],
       "reads": [
         "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "canvases",
+        "canvas_owner_idx"
+      ],
+      "writes": [
+        "s|idx|public.canvas_owner_idx",
+        "n|idx|public.canvas_owner_idx",
+        "e|idx|public.canvas_owner_idx",
+        "n|rel|public.canvas_owner_idx"
+      ],
+      "reads": [
+        "n|tbl|public.canvases",
+        "n|sch|public",
+        "n|col|public.canvases.owner_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "strokes",
+        "stroke_canvas_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.stroke_canvas_id_idx",
+        "n|idx|public.stroke_canvas_id_idx",
+        "e|idx|public.stroke_canvas_id_idx",
+        "n|rel|public.stroke_canvas_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.strokes",
+        "n|sch|public",
+        "n|col|public.strokes.canvas_id",
+        "n|col|public.strokes.id"
       ]
     },
     {
@@ -733,6 +774,53 @@
       "generated": null,
       "identity": null,
       "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "canvases",
+      "name": "canvas_owner_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "owner_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "strokes",
+      "name": "stroke_canvas_id_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "canvas_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
     },
     {
       "schema": "public",
