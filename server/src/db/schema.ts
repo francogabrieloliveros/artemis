@@ -101,6 +101,7 @@ export const strokes = pgTable(
     brush_width: integer("brush_width").notNull(),
     erase: boolean("erase").notNull().default(false),
     seq: bigint({ mode: "number" }).generatedAlwaysAsIdentity(),
+    deleted_at: timestamp("deleted_at", { withTimezone: true }),
     created_at: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

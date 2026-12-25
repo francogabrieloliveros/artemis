@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { InjectDrizzle } from "@nestjs/drizzle";
 import type { Database } from "../../db/database.js";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { strokes, type DbStroke, type NewDbStroke } from "../../db/schema.js";
 
 @Injectable()
@@ -22,7 +22,7 @@ export class StrokesRepository {
     return await this.db
       .select()
       .from(strokes)
-      .where(eq(strokes.canvas_id, canvasId))
+      .where(and(eq(strokes.canvas_id, canvasId), isNull(strokes.deleted_at)))
       .orderBy(strokes.seq);
   }
 }

@@ -42,6 +42,7 @@ CREATE TABLE "strokes" (
 	"brush_width" integer NOT NULL,
 	"erase" boolean DEFAULT false NOT NULL,
 	"seq" bigint GENERATED ALWAYS AS IDENTITY (sequence name "strokes_seq_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1),
+	"deleted_at" timestamp with time zone,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "points_non_empty_array_check" CHECK (jsonb_typeof("points") = 'array' AND jsonb_array_length("points") > 0),
 	CONSTRAINT "brush_width_range_check" CHECK ("brush_width" BETWEEN 1 AND 300)
