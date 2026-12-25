@@ -263,5 +263,30 @@ describe("StrokesController (e2e)", () => {
 
       expect(res.body.map((s: any) => s.color)).toEqual(colors);
     });
+
+    it("keeps the client's id and ignores a repeat", async () => {
+      const id = crypto.randomUUID();
+      const body = [
+        {
+          id,
+          points: [{ x: 1, y: 1 }],
+          color: "#abcdef",
+          brush_width: 5,
+          erase: false,
+        },
+      ];
+      const send = () =>
+        request(app.getHttpServer())
+          .post(`/canvas/${createdCode}/strokes`)
+          .set("Cookie", ownerCookie)
+          .send(body)
+          .expect(201);
+
+      const first = await send();
+      expect(first.body[0].id).toBe(id);
+
+      const second = await send();
+      expect(second.body).toEqual([]);
+    });
   });
 });
